@@ -43,6 +43,7 @@ model Booking {
   internalNotes        String?
   assignedStaffId      String?
   isGuest              Boolean                      @default(false)
+  metadata             Json?
   agent                User?                        @relation("AgentBookings", fields: [agentId], references: [id])
   createdBy            User?                        @relation("CreatedBookings", fields: [createdById], references: [id])
   assignedStaff        User?                        @relation("StaffAssignments", fields: [assignedStaffId], references: [id])

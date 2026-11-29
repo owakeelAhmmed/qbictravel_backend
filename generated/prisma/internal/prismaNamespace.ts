@@ -4538,7 +4538,8 @@ export const BookingScalarFieldEnum = {
   notes: 'notes',
   internalNotes: 'internalNotes',
   assignedStaffId: 'assignedStaffId',
-  isGuest: 'isGuest'
+  isGuest: 'isGuest',
+  metadata: 'metadata'
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]

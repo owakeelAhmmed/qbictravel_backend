@@ -2,6 +2,32 @@ import AppError from "../../shared/utils/AppError.js";
 import { prisma } from "../../lib/prisma.js";
 import * as bookingRepository from "./bookingRepository.js";
 import * as pricingService from "../pricing/pricingService.js";
+import {
+  calculateAtvPricing,
+  isAtvPricingConfig,
+  type AtvPricingSnapshot,
+} from "../pricing/atvPricing.js";
+import {
+  calculateBuggyPricing,
+  isBuggyPricingConfig,
+  type BuggyPricingSnapshot,
+} from "../pricing/buggyPricing.js";
+import {
+  calculateSireyElephantsPricing,
+  isSireyElephantsConfig,
+  type SireyElephantsPricingSnapshot,
+} from "../pricing/sireyElephantsPricing.js";
+import {
+  calculateAquaThrillPricing,
+  isAquaThrillConfig,
+  type AquaThrillPricingSnapshot,
+} from "../pricing/aquaThrillPricing.js";
+import {
+  calculateTourPackagePricing,
+  isTourPackagePricingConfig,
+  isTourPackagePickupConfig,
+  type TourPackagePricingSnapshot,
+} from "../pricing/tourPackagePricing.js";
 import * as notificationService from "../notification/notificationService.js";
 import { parsePagination } from "../../shared/utils/pagination.js";
 import { generateSecureToken, hashToken } from "../payment/tokenUtils.js";
@@ -73,6 +99,50 @@ export interface PricingEvaluationResult {
   }>;
   timeSlotId: string | null;
   pickupZoneId: string | null;
+  atvPricingSnapshot?: AtvPricingSnapshot | null;
+  buggyPricingSnapshot?: BuggyPricingSnapshot | null;
+  sireyElephantsSnapshot?: SireyElephantsPricingSnapshot | null;
+  aquaThrillSnapshot?: AquaThrillPricingSnapshot | null;
+  tourPackageSnapshot?: TourPackagePricingSnapshot | null;
+}
+
+function buildPricingMetadata(
+  evalPricing: {
+    atvPricingSnapshot?: AtvPricingSnapshot | null;
+    buggyPricingSnapshot?: BuggyPricingSnapshot | null;
+    sireyElephantsSnapshot?: SireyElephantsPricingSnapshot | null;
+    aquaThrillSnapshot?: AquaThrillPricingSnapshot | null;
+    tourPackageSnapshot?: TourPackagePricingSnapshot | null;
+    packageItems?: PricingEvaluationResult["packageItems"];
+  } | null | undefined,
+  existingMetadata?: unknown
+): Record<string, any> | undefined {
+  if (!evalPricing) return undefined;
+  const patch: Record<string, any> = {};
+  if (evalPricing.atvPricingSnapshot) {
+    patch.atvPricingSnapshot = evalPricing.atvPricingSnapshot;
+  }
+  if (evalPricing.buggyPricingSnapshot) {
+    patch.buggyPricingSnapshot = evalPricing.buggyPricingSnapshot;
+  }
+  if (evalPricing.sireyElephantsSnapshot) {
+    patch.sireyElephantsSnapshot = evalPricing.sireyElephantsSnapshot;
+  }
+  if (evalPricing.aquaThrillSnapshot) {
+    patch.aquaThrillSnapshot = evalPricing.aquaThrillSnapshot;
+  }
+  if (evalPricing.tourPackageSnapshot) {
+    patch.tourPackageSnapshot = evalPricing.tourPackageSnapshot;
+  }
+  if (Array.isArray(evalPricing.packageItems) && evalPricing.packageItems.length > 0) {
+    patch.packageItems = evalPricing.packageItems;
+  }
+  if (Object.keys(patch).length === 0) return undefined;
+  const base =
+    existingMetadata && typeof existingMetadata === "object" && !Array.isArray(existingMetadata)
+      ? (existingMetadata as Record<string, any>)
+      : {};
+  return { ...base, ...patch };
 }
 
 export const evaluateBookingPricing = async (
@@ -95,6 +165,8 @@ export const evaluateBookingPricing = async (
     infants?: number;
     riders?: number;
     passengers?: number;
+    includePhotography?: boolean;
+    includeLanguageGuide?: boolean;
   }
 ): Promise<PricingEvaluationResult> => {
   const service = await prisma.service.findUnique({
@@ -221,6 +293,276 @@ export const evaluateBookingPricing = async (
   }
 
   let resolvedPickupLocation = input.pickupLocation?.trim() || null;
+
+  // 2b. ATV 3-Mode Pricing (ATV_CHARTER | PER_PERSON | COMBINED)
+  if (serviceMeta.editorType === "ATV" && isAtvPricingConfig(serviceMeta.atvPricingConfig)) {
+    const selectedPkg = input.packageId
+      ? service.packages.find((p) => p.id === input.packageId)
+      : service.packages.find((p) => p.isActive) ?? service.packages[0];
+
+    if (input.packageId && !selectedPkg) {
+      throw new AppError("Selected ATV option does not belong to this service", 400);
+    }
+    if (selectedPkg && !selectedPkg.isActive) {
+      throw new AppError("Selected ATV option is currently inactive", 400);
+    }
+
+    const atvSnapshot = calculateAtvPricing(serviceMeta.atvPricingConfig, {
+      atvQuantity: input.packageQuantity ?? 1,
+      adults: input.adults,
+      children: input.children,
+      infants: input.infants,
+      fallbackAtvCharterPrice: selectedPkg ? Number(selectedPkg.sellingPrice) : 0,
+      maxCapacityPerAtv: selectedPkg?.maxCapacity ?? 2,
+      currency: selectedPkg?.currency || service.pricing[0]?.currency || "THB",
+    });
+
+    const now = new Date();
+    const activePricing = service.pricing.find(
+      (p) => (!p.validFrom || p.validFrom <= now) && (!p.validTo || p.validTo >= now)
+    );
+    const taxRate = activePricing ? Number(activePricing.taxRate ?? 0) : 0;
+    const subtotalWithPickup = Math.round((atvSnapshot.subtotal + pickupSurcharge) * 100) / 100;
+    const taxAmount =
+      taxRate > 0 ? Math.round(((subtotalWithPickup * taxRate) / 100) * 100) / 100 : 0;
+    const finalPrice = Math.round((subtotalWithPickup + taxAmount) * 100) / 100;
+
+    return {
+      currency: atvSnapshot.currency,
+      basePrice: subtotalWithPickup,
+      finalPrice,
+      packagePriceSnapshot: atvSnapshot.atvCharterPrice > 0 ? atvSnapshot.atvCharterPrice : atvSnapshot.adultPrice,
+      netPriceSnapshot: selectedPkg?.netPrice != null ? Number(selectedPkg.netPrice) : null,
+      pickupSurcharge,
+      payableOnDayTransferCharge,
+      taxAmount,
+      departureTime: resolvedDepartureTime,
+      pickupLocation: resolvedPickupLocation,
+      packageId: selectedPkg?.id ?? null,
+      packageQuantity: atvSnapshot.atvQuantity > 0 ? atvSnapshot.atvQuantity : 1,
+      timeSlotId: resolvedTimeSlotId,
+      pickupZoneId: resolvedPickupZoneId,
+      atvPricingSnapshot: atvSnapshot,
+    };
+  }
+
+  // 2c. Buggy Pricing (Rider + Adult Passenger + Child Passenger, Rider optional)
+  if (serviceMeta.editorType === "BUGGY" && isBuggyPricingConfig(serviceMeta.buggyPricingConfig)) {
+    const selectedPkg = input.packageId
+      ? service.packages.find((p) => p.id === input.packageId)
+      : service.packages.find((p) => p.isActive) ?? service.packages[0];
+
+    if (input.packageId && !selectedPkg) {
+      throw new AppError("Selected Buggy option does not belong to this service", 400);
+    }
+    if (selectedPkg && !selectedPkg.isActive) {
+      throw new AppError("Selected Buggy option is currently inactive", 400);
+    }
+
+    const buggySnapshot = calculateBuggyPricing(serviceMeta.buggyPricingConfig, {
+      buggyQuantity: input.packageQuantity ?? 1,
+      riders: input.riders ?? 0,
+      adultPassengers: input.passengers ?? input.adults ?? 0,
+      childPassengers: input.children ?? 0,
+      maxCapacityPerBuggy: selectedPkg?.maxCapacity ?? 2,
+      currency: selectedPkg?.currency || service.pricing[0]?.currency || "THB",
+    });
+
+    const now = new Date();
+    const activePricing = service.pricing.find(
+      (p) => (!p.validFrom || p.validFrom <= now) && (!p.validTo || p.validTo >= now)
+    );
+    const taxRate = activePricing ? Number(activePricing.taxRate ?? 0) : 0;
+    const subtotalWithPickup = Math.round((buggySnapshot.subtotal + pickupSurcharge) * 100) / 100;
+    const taxAmount =
+      taxRate > 0 ? Math.round(((subtotalWithPickup * taxRate) / 100) * 100) / 100 : 0;
+    const finalPrice = Math.round((subtotalWithPickup + taxAmount) * 100) / 100;
+
+    return {
+      currency: buggySnapshot.currency,
+      basePrice: subtotalWithPickup,
+      finalPrice,
+      packagePriceSnapshot:
+        buggySnapshot.riderPrice > 0
+          ? buggySnapshot.riderPrice
+          : buggySnapshot.adultPassengerPrice,
+      netPriceSnapshot: selectedPkg?.netPrice != null ? Number(selectedPkg.netPrice) : null,
+      pickupSurcharge,
+      payableOnDayTransferCharge,
+      taxAmount,
+      departureTime: resolvedDepartureTime,
+      pickupLocation: resolvedPickupLocation,
+      packageId: selectedPkg?.id ?? null,
+      packageQuantity: buggySnapshot.buggyQuantity,
+      timeSlotId: resolvedTimeSlotId,
+      pickupZoneId: resolvedPickupZoneId,
+      buggyPricingSnapshot: buggySnapshot,
+    };
+  }
+
+  // 2d. Sirey Elephants Pricing (Program A/B + Adults/Children/Free Infants + Optional Photography)
+  if (
+    serviceMeta.editorType === "SIREY_ELEPHANTS" &&
+    isSireyElephantsConfig(serviceMeta.sireyElephantsConfig)
+  ) {
+    const sireySnapshot = calculateSireyElephantsPricing(serviceMeta.sireyElephantsConfig, {
+      programId: input.packageId,
+      adults: input.adults,
+      children: input.children,
+      infants: input.infants,
+      includePhotography: Boolean((input as any).includePhotography),
+      currency: service.pricing[0]?.currency || "THB",
+    });
+
+    const now = new Date();
+    const activePricing = service.pricing.find(
+      (p) => (!p.validFrom || p.validFrom <= now) && (!p.validTo || p.validTo >= now)
+    );
+    const taxRate = activePricing ? Number(activePricing.taxRate ?? 0) : 0;
+    const subtotalWithPickup = Math.round((sireySnapshot.subtotal + pickupSurcharge) * 100) / 100;
+    const taxAmount =
+      taxRate > 0 ? Math.round(((subtotalWithPickup * taxRate) / 100) * 100) / 100 : 0;
+    const finalPrice = Math.round((subtotalWithPickup + taxAmount) * 100) / 100;
+
+    return {
+      currency: sireySnapshot.currency,
+      basePrice: subtotalWithPickup,
+      finalPrice,
+      packagePriceSnapshot: sireySnapshot.adultPrice,
+      netPriceSnapshot: null,
+      pickupSurcharge,
+      payableOnDayTransferCharge,
+      taxAmount,
+      departureTime: resolvedDepartureTime,
+      pickupLocation: resolvedPickupLocation,
+      packageId: input.packageId ?? null,
+      packageQuantity: 1,
+      timeSlotId: resolvedTimeSlotId,
+      pickupZoneId: resolvedPickupZoneId,
+      sireyElephantsSnapshot: sireySnapshot,
+    };
+  }
+
+  // 2e. AquaThrill Unified Builder Pricing (Duration + Compatible Boat + Capacity + Transfer Rules + Single VAT)
+  if (
+    serviceMeta.editorType === "AQUATHRILL" &&
+    isAquaThrillConfig(serviceMeta.aquaThrillConfig)
+  ) {
+    const requestedPassengers =
+      input.passengers ??
+      (input.adults !== undefined || input.children !== undefined || input.infants !== undefined
+        ? (input.adults ?? 0) + (input.children ?? 0) + (input.infants ?? 0)
+        : 1);
+
+    const { snapshot: aquaSnapshot, internalNetPrice } = calculateAquaThrillPricing(
+      serviceMeta.aquaThrillConfig,
+      {
+        boatOptionId: input.packageId,
+        durationId: (input as any).durationId ?? null,
+        passengers: requestedPassengers,
+        totalWeightKg: (input as any).totalWeightKg ?? null,
+        transferType: (input as any).transferType ?? (input.pickupLocation ? "HOTEL_TRANSFER" : null),
+        pickupArea: input.pickupLocation ?? null,
+        currency: service.pricing[0]?.currency || "THB",
+      }
+    );
+
+    const now = new Date();
+    const activePricing = service.pricing.find(
+      (p) => (!p.validFrom || p.validFrom <= now) && (!p.validTo || p.validTo >= now)
+    );
+    const taxRate = activePricing ? Number(activePricing.taxRate ?? 0) : 0;
+    const effectivePickupSurcharge =
+      aquaSnapshot.transferSurcharge > 0 ? aquaSnapshot.transferSurcharge : pickupSurcharge;
+    const subtotalWithTransfer =
+      Math.round((aquaSnapshot.effectiveBoatPrice + effectivePickupSurcharge) * 100) / 100;
+    const taxAmount =
+      aquaSnapshot.vatApplicable && taxRate > 0
+        ? Math.round(((subtotalWithTransfer * taxRate) / 100) * 100) / 100
+        : 0;
+    const finalPrice = Math.round((subtotalWithTransfer + taxAmount) * 100) / 100;
+
+    return {
+      currency: aquaSnapshot.currency,
+      basePrice: subtotalWithTransfer,
+      finalPrice,
+      packagePriceSnapshot: aquaSnapshot.effectiveBoatPrice,
+      netPriceSnapshot: internalNetPrice,
+      pickupSurcharge: effectivePickupSurcharge,
+      payableOnDayTransferCharge,
+      taxAmount,
+      departureTime: resolvedDepartureTime,
+      pickupLocation: aquaSnapshot.pickupArea ?? resolvedPickupLocation,
+      packageId: aquaSnapshot.boatOptionId,
+      packageQuantity: 1,
+      timeSlotId: resolvedTimeSlotId,
+      pickupZoneId: resolvedPickupZoneId,
+      aquaThrillSnapshot: aquaSnapshot,
+    };
+  }
+
+  // 2f. Standard Tour Package Unified Builder Pricing (Adult / Child / Infant + Optional Language Guide + Private Transfer + Single VAT)
+  if (
+    (!serviceMeta.editorType || serviceMeta.editorType === "TOUR_PACKAGE") &&
+    isTourPackagePricingConfig(serviceMeta.tourPackagePricing)
+  ) {
+    const now = new Date();
+    const activePricing = service.pricing.find(
+      (p) => (!p.validFrom || p.validFrom <= now) && (!p.validTo || p.validTo >= now)
+    );
+    const taxRate = activePricing ? Number(activePricing.taxRate ?? 0) : 0;
+    const pickupConfig = isTourPackagePickupConfig(serviceMeta.tourPackagePickup)
+      ? serviceMeta.tourPackagePickup
+      : null;
+
+    const tourSnapshot = calculateTourPackagePricing(serviceMeta.tourPackagePricing, {
+      adults: input.adults,
+      children: input.children,
+      infants: input.infants,
+      includeLanguageGuide: Boolean(input.includeLanguageGuide),
+      isPrivateTransfer: Boolean(input.isPrivateTransfer),
+      pickupLocation: resolvedPickupLocation,
+      pickupTime: resolvedDepartureTime,
+      pickupConfig,
+      packageName: service.name,
+      taxRate,
+      currency: service.pricing[0]?.currency || "THB",
+    });
+
+    const effectivePickupSurcharge =
+      pickupSurcharge > 0 ? pickupSurcharge : (tourSnapshot.privateTransferPrice ?? 0);
+    const subtotalWithPickup =
+      Math.round((tourSnapshot.subtotal + effectivePickupSurcharge) * 100) / 100;
+    const taxAmount =
+      taxRate > 0 ? Math.round(((subtotalWithPickup * taxRate) / 100) * 100) / 100 : 0;
+    const finalPrice = Math.round((subtotalWithPickup + taxAmount) * 100) / 100;
+
+    const enrichedSnapshot: TourPackagePricingSnapshot = {
+      ...tourSnapshot,
+      privateTransferPrice: effectivePickupSurcharge,
+      taxRate,
+      taxAmount,
+      finalTotal: finalPrice,
+    };
+
+    return {
+      currency: enrichedSnapshot.currency,
+      basePrice: subtotalWithPickup,
+      finalPrice,
+      packagePriceSnapshot: enrichedSnapshot.adultPrice,
+      netPriceSnapshot: null,
+      pickupSurcharge: effectivePickupSurcharge,
+      payableOnDayTransferCharge,
+      taxAmount,
+      departureTime: enrichedSnapshot.pickupTime || resolvedDepartureTime,
+      pickupLocation: enrichedSnapshot.pickupLocation || resolvedPickupLocation,
+      packageId: input.packageId ?? null,
+      packageQuantity: 1,
+      timeSlotId: resolvedTimeSlotId,
+      pickupZoneId: resolvedPickupZoneId,
+      tourPackageSnapshot: enrichedSnapshot,
+    };
+  }
 
   // 3. Multi-model package selection (e.g. multiple Jet Ski models in one booking)
   if (Array.isArray(input.packageItems) && input.packageItems.length > 0) {
@@ -588,6 +930,10 @@ export const createBooking = async (
     adults: input.adults,
     children: input.children,
     infants: input.infants,
+    riders: input.riders,
+    passengers: input.passengers,
+    includePhotography: input.includePhotography,
+    includeLanguageGuide: input.includeLanguageGuide,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -705,6 +1051,9 @@ export const createBooking = async (
     departureTime: evalPricing.departureTime,
     pickupLocation: evalPricing.pickupLocation,
     packagePriceSnapshot: evalPricing.packagePriceSnapshot,
+    ...(buildPricingMetadata(evalPricing)
+      ? { metadata: buildPricingMetadata(evalPricing) }
+      : {}),
     netPriceSnapshot: evalPricing.netPriceSnapshot,
     pickupSurcharge: evalPricing.pickupSurcharge,
     taxAmount: evalPricing.taxAmount,
@@ -776,6 +1125,10 @@ export const createStaffBooking = async (
     adults: input.adults,
     children: input.children,
     infants: input.infants,
+    riders: input.riders,
+    passengers: input.passengers,
+    includePhotography: input.includePhotography,
+    includeLanguageGuide: input.includeLanguageGuide,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -953,6 +1306,9 @@ export const createStaffBooking = async (
         departureTime: evalPricing.departureTime,
         pickupLocation: evalPricing.pickupLocation,
         packagePriceSnapshot: evalPricing.packagePriceSnapshot,
+    ...(buildPricingMetadata(evalPricing)
+      ? { metadata: buildPricingMetadata(evalPricing) }
+      : {}),
         netPriceSnapshot: evalPricing.netPriceSnapshot,
         pickupSurcharge: evalPricing.pickupSurcharge,
         taxAmount: evalPricing.taxAmount,
@@ -1064,6 +1420,10 @@ export const createGuestBooking = async (
     adults: input.adults,
     children: input.children,
     infants: input.infants,
+    riders: input.riders,
+    passengers: input.passengers,
+    includePhotography: input.includePhotography,
+    includeLanguageGuide: input.includeLanguageGuide,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -1206,6 +1566,9 @@ export const createGuestBooking = async (
         departureTime: evalPricing.departureTime,
         pickupLocation: evalPricing.pickupLocation,
         packagePriceSnapshot: evalPricing.packagePriceSnapshot,
+    ...(buildPricingMetadata(evalPricing)
+      ? { metadata: buildPricingMetadata(evalPricing) }
+      : {}),
         netPriceSnapshot: evalPricing.netPriceSnapshot,
         pickupSurcharge: evalPricing.pickupSurcharge,
         taxAmount: evalPricing.taxAmount,
@@ -1746,6 +2109,7 @@ export const amendStaffBooking = async (
     timeSlotId?: string;
     pickupZoneId?: string;
     isPrivateTransfer?: boolean;
+    includeLanguageGuide?: boolean;
     adults?: number;
     children?: number;
     infants?: number;
@@ -1835,14 +2199,24 @@ export const amendStaffBooking = async (
   const newTotalGuests = Math.max(1, effectiveAdults + effectiveChildren + effectiveInfants);
   const guestDelta = newTotalGuests - oldTotalGuests;
 
-  // Check if this tour utilizes package pricing / slots / pickup zones
+  // Check if this tour utilizes package pricing / slots / pickup zones / unified TOUR_PACKAGE pricing
+  const existingServiceMeta = ((existing.service as any).metadata || {}) as Record<string, any>;
+  const existingBookingMeta = ((existing as any).metadata || {}) as Record<string, any>;
+  const existingTourSnapshot = existingBookingMeta.tourPackageSnapshot as
+    | TourPackagePricingSnapshot
+    | undefined;
+  const isTourPackageConfigured =
+    (!existingServiceMeta.editorType || existingServiceMeta.editorType === "TOUR_PACKAGE") &&
+    isTourPackagePricingConfig(existingServiceMeta.tourPackagePricing);
+
   const isPackageBasedOrConfigured =
     Boolean(input.packageId) ||
     Boolean(existing.packageId) ||
     existing.service.pricingType === "PER_PACKAGE" ||
     (existing.service.packages && existing.service.packages.length > 0) ||
     Boolean(input.pickupZoneId) ||
-    Boolean(existing.pickupZoneId);
+    Boolean(existing.pickupZoneId) ||
+    isTourPackageConfigured;
 
   let newBasePrice = 0;
   let evalPackageDetails: any = null;
@@ -1855,6 +2229,14 @@ export const amendStaffBooking = async (
         : ((existing as any).packageQuantity ?? 1);
     const targetTimeSlotId = input.timeSlotId !== undefined ? input.timeSlotId : (existing.timeSlotId || undefined);
     const targetPickupZoneId = input.pickupZoneId !== undefined ? input.pickupZoneId : (existing.pickupZoneId || undefined);
+    const effectiveIsPrivateTransfer =
+      input.isPrivateTransfer !== undefined
+        ? input.isPrivateTransfer
+        : Boolean(existingTourSnapshot?.isPrivateTransfer);
+    const effectiveIncludeLanguageGuide =
+      input.includeLanguageGuide !== undefined
+        ? input.includeLanguageGuide
+        : Boolean(existingTourSnapshot?.languageGuideSelected);
 
     const evalPricing = await evaluateBookingPricing(existing.serviceId, {
       packageId: targetPackageId,
@@ -1862,12 +2244,16 @@ export const amendStaffBooking = async (
       packageItems: input.packageItems,
       timeSlotId: targetTimeSlotId,
       pickupZoneId: targetPickupZoneId,
-      departureTime: input.departureTime || existing.departureTime || undefined,
-      pickupLocation: effectivePickup || undefined,
-      isPrivateTransfer: input.isPrivateTransfer,
+      departureTime: input.departureTime || existing.departureTime || existingTourSnapshot?.pickupTime || undefined,
+      pickupLocation: effectivePickup || existingTourSnapshot?.pickupLocation || undefined,
+      isPrivateTransfer: effectiveIsPrivateTransfer,
+      includeLanguageGuide: effectiveIncludeLanguageGuide,
       adults: effectiveAdults,
       children: effectiveChildren,
       infants: effectiveInfants,
+      riders: (input as any).riders,
+      passengers: (input as any).passengers,
+      includePhotography: (input as any).includePhotography,
     });
 
     newBasePrice = evalPricing.basePrice;
@@ -1912,7 +2298,7 @@ export const amendStaffBooking = async (
   }
 
   let discountData: any = undefined;
-  let newFinalPrice = newBasePrice;
+  let newFinalPrice = evalPackageDetails?.finalPrice ?? newBasePrice;
 
   if (input.discount && input.discount.discountValue > 0) {
     const dVal = Number(input.discount.discountValue);
@@ -2052,6 +2438,9 @@ export const amendStaffBooking = async (
       pickupSurcharge: evalPackageDetails?.pickupSurcharge !== undefined ? evalPackageDetails.pickupSurcharge : undefined,
       taxAmount: evalPackageDetails?.taxAmount !== undefined ? evalPackageDetails.taxAmount : undefined,
       packagePriceSnapshot: evalPackageDetails?.packagePriceSnapshot !== undefined ? evalPackageDetails.packagePriceSnapshot : undefined,
+      ...(buildPricingMetadata(evalPackageDetails, (existing as any).metadata)
+        ? { metadata: buildPricingMetadata(evalPackageDetails, (existing as any).metadata) }
+        : {}),
       netPriceSnapshot: evalPackageDetails?.netPriceSnapshot !== undefined ? evalPackageDetails.netPriceSnapshot : undefined,
       discountData,
       changes,
