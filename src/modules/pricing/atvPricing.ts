@@ -73,12 +73,22 @@ export function calculateAtvPricing(
     throw new AppError("Child Price cannot be negative", 400);
   }
 
-  const atvQuantity = Math.max(0, Math.floor(Number(input.atvQuantity ?? 1)));
+  const rawAtvQty = Math.floor(Number(input.atvQuantity ?? 1));
+  if (!Number.isFinite(rawAtvQty) || rawAtvQty < 1) {
+    throw new AppError("ATV quantity must be at least 1", 400);
+  }
+  const atvQuantity = rawAtvQty;
   const adultQuantity = Math.max(0, Math.floor(Number(input.adults ?? 0)));
   const childQuantity = Math.max(0, Math.floor(Number(input.children ?? 0)));
+  const maxCapacityPerAtv = Math.max(1, Math.floor(Number(input.maxCapacityPerAtv ?? 2)));
+  const maxAllowedGuests = atvQuantity * maxCapacityPerAtv;
+  const totalPassengers = adultQuantity + childQuantity;
 
-  if (atvQuantity === 0 && adultQuantity === 0 && childQuantity === 0) {
-    throw new AppError("At least 1 ATV or guest is required", 400);
+  if (totalPassengers > maxAllowedGuests) {
+    throw new AppError(
+      `Selected ${atvQuantity} ATV unit(s) accommodate a maximum of ${maxAllowedGuests} passengers (${totalPassengers} requested)`,
+      400
+    );
   }
 
   const atvSubtotal = round2(atvQuantity * atvCharterPrice);

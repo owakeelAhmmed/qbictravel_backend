@@ -706,6 +706,8 @@ export const createBooking = async (
     adults: input.adults,
     children: input.children,
     infants: input.infants,
+    riders: input.riders,
+    passengers: input.passengers,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -823,6 +825,9 @@ export const createBooking = async (
     departureTime: evalPricing.departureTime,
     pickupLocation: evalPricing.pickupLocation,
     packagePriceSnapshot: evalPricing.packagePriceSnapshot,
+    ...(evalPricing.atvPricingSnapshot
+      ? { metadata: { atvPricingSnapshot: evalPricing.atvPricingSnapshot } }
+      : {}),
     netPriceSnapshot: evalPricing.netPriceSnapshot,
     pickupSurcharge: evalPricing.pickupSurcharge,
     taxAmount: evalPricing.taxAmount,
@@ -894,6 +899,8 @@ export const createStaffBooking = async (
     adults: input.adults,
     children: input.children,
     infants: input.infants,
+    riders: input.riders,
+    passengers: input.passengers,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -1071,6 +1078,9 @@ export const createStaffBooking = async (
         departureTime: evalPricing.departureTime,
         pickupLocation: evalPricing.pickupLocation,
         packagePriceSnapshot: evalPricing.packagePriceSnapshot,
+    ...(evalPricing.atvPricingSnapshot
+      ? { metadata: { atvPricingSnapshot: evalPricing.atvPricingSnapshot } }
+      : {}),
         netPriceSnapshot: evalPricing.netPriceSnapshot,
         pickupSurcharge: evalPricing.pickupSurcharge,
         taxAmount: evalPricing.taxAmount,
@@ -1182,6 +1192,8 @@ export const createGuestBooking = async (
     adults: input.adults,
     children: input.children,
     infants: input.infants,
+    riders: input.riders,
+    passengers: input.passengers,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -1324,6 +1336,9 @@ export const createGuestBooking = async (
         departureTime: evalPricing.departureTime,
         pickupLocation: evalPricing.pickupLocation,
         packagePriceSnapshot: evalPricing.packagePriceSnapshot,
+    ...(evalPricing.atvPricingSnapshot
+      ? { metadata: { atvPricingSnapshot: evalPricing.atvPricingSnapshot } }
+      : {}),
         netPriceSnapshot: evalPricing.netPriceSnapshot,
         pickupSurcharge: evalPricing.pickupSurcharge,
         taxAmount: evalPricing.taxAmount,
@@ -1986,6 +2001,8 @@ export const amendStaffBooking = async (
       adults: effectiveAdults,
       children: effectiveChildren,
       infants: effectiveInfants,
+      riders: (input as any).riders,
+      passengers: (input as any).passengers,
     });
 
     newBasePrice = evalPricing.basePrice;
@@ -2170,6 +2187,16 @@ export const amendStaffBooking = async (
       pickupSurcharge: evalPackageDetails?.pickupSurcharge !== undefined ? evalPackageDetails.pickupSurcharge : undefined,
       taxAmount: evalPackageDetails?.taxAmount !== undefined ? evalPackageDetails.taxAmount : undefined,
       packagePriceSnapshot: evalPackageDetails?.packagePriceSnapshot !== undefined ? evalPackageDetails.packagePriceSnapshot : undefined,
+      ...(evalPackageDetails?.atvPricingSnapshot
+        ? {
+            metadata: {
+              ...((existing as any).metadata && typeof (existing as any).metadata === "object"
+                ? (existing as any).metadata
+                : {}),
+              atvPricingSnapshot: evalPackageDetails.atvPricingSnapshot,
+            },
+          }
+        : {}),
       netPriceSnapshot: evalPackageDetails?.netPriceSnapshot !== undefined ? evalPackageDetails.netPriceSnapshot : undefined,
       discountData,
       changes,

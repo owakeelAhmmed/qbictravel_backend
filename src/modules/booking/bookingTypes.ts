@@ -24,6 +24,8 @@ export interface CreateBookingInput {
   availabilityId?: string | null;
   packageId?: string | null;
   packageQuantity?: number;
+  riders?: number;
+  passengers?: number;
   packageItems?: BookingPackageItemInput[];
   timeSlotId?: string | null;
   pickupZoneId?: string | null;
@@ -49,6 +51,8 @@ export interface CreateStaffBookingInput {
   availabilityId?: string | null;
   packageId?: string | null;
   packageQuantity?: number;
+  riders?: number;
+  passengers?: number;
   packageItems?: BookingPackageItemInput[];
   timeSlotId?: string | null;
   pickupZoneId?: string | null;
@@ -77,6 +81,8 @@ export interface CreateGuestBookingInput {
   availabilityId?: string | null;
   packageId?: string | null;
   packageQuantity?: number;
+  riders?: number;
+  passengers?: number;
   packageItems?: BookingPackageItemInput[];
   timeSlotId?: string | null;
   pickupZoneId?: string | null;
@@ -142,6 +148,8 @@ export interface BookingResponse {
   availabilityId: string | null;
   packageId?: string | null;
   packageQuantity?: number;
+  riders?: number;
+  passengers?: number;
   packageItems?: BookingPackageItemInput[];
   timeSlotId?: string | null;
   pickupZoneId?: string | null;

@@ -45,6 +45,7 @@ export const createBooking = async (
     departureTime?: string | null;
     pickupLocation?: string | null;
     packagePriceSnapshot?: number | null;
+    metadata?: Record<string, any> | null;
     netPriceSnapshot?: number | null;
     pickupSurcharge?: number;
     taxAmount?: number;
@@ -68,6 +69,7 @@ export const createBooking = async (
         departureTime: input.departureTime || null,
         pickupLocation: input.pickupLocation || null,
         packagePriceSnapshot: input.packagePriceSnapshot != null ? input.packagePriceSnapshot : null,
+        ...(input.metadata !== undefined ? { metadata: input.metadata as any } : {}),
         netPriceSnapshot: input.netPriceSnapshot != null ? input.netPriceSnapshot : null,
         pickupSurcharge: input.pickupSurcharge ?? 0,
         taxAmount: input.taxAmount ?? 0,
@@ -271,6 +273,7 @@ const adminReservationSelect = {
   departureTime: true,
   pickupLocation: true,
   packagePriceSnapshot: true,
+  metadata: true,
   netPriceSnapshot: true,
   pickupSurcharge: true,
   taxAmount: true,
@@ -1007,6 +1010,7 @@ export const amendBookingRecord = async (params: {
   pickupSurcharge?: number;
   taxAmount?: number;
   packagePriceSnapshot?: number | null;
+  metadata?: Record<string, any> | null;
   netPriceSnapshot?: number | null;
   discountData?: {
     discountType: "PERCENTAGE" | "FIXED_AMOUNT";
@@ -1156,6 +1160,7 @@ export const amendBookingRecord = async (params: {
         ...(params.pickupSurcharge !== undefined ? { pickupSurcharge: params.pickupSurcharge } : {}),
         ...(params.taxAmount !== undefined ? { taxAmount: params.taxAmount } : {}),
         ...(params.packagePriceSnapshot !== undefined ? { packagePriceSnapshot: params.packagePriceSnapshot } : {}),
+        ...(params.metadata !== undefined ? { metadata: params.metadata as any } : {}),
         ...(params.netPriceSnapshot !== undefined ? { netPriceSnapshot: params.netPriceSnapshot } : {}),
         ...(formattedNotes !== undefined ? { notes: formattedNotes } : {}),
       },
