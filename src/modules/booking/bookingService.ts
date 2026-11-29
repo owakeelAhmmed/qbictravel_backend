@@ -7,6 +7,11 @@ import {
   isAtvPricingConfig,
   type AtvPricingSnapshot,
 } from "../pricing/atvPricing.js";
+import {
+  calculateBuggyPricing,
+  isBuggyPricingConfig,
+  type BuggyPricingSnapshot,
+} from "../pricing/buggyPricing.js";
 import * as notificationService from "../notification/notificationService.js";
 import { parsePagination } from "../../shared/utils/pagination.js";
 import { generateSecureToken, hashToken } from "../payment/tokenUtils.js";
@@ -79,6 +84,7 @@ export interface PricingEvaluationResult {
   timeSlotId: string | null;
   pickupZoneId: string | null;
   atvPricingSnapshot?: AtvPricingSnapshot | null;
+  buggyPricingSnapshot?: BuggyPricingSnapshot | null;
 }
 
 export const evaluateBookingPricing = async (
@@ -277,6 +283,60 @@ export const evaluateBookingPricing = async (
       timeSlotId: resolvedTimeSlotId,
       pickupZoneId: resolvedPickupZoneId,
       atvPricingSnapshot: atvSnapshot,
+    };
+  }
+
+  // 2c. Buggy Pricing (Rider + Adult Passenger + Child Passenger, Rider optional)
+  if (serviceMeta.editorType === "BUGGY" && isBuggyPricingConfig(serviceMeta.buggyPricingConfig)) {
+    const selectedPkg = input.packageId
+      ? service.packages.find((p) => p.id === input.packageId)
+      : service.packages.find((p) => p.isActive) ?? service.packages[0];
+
+    if (input.packageId && !selectedPkg) {
+      throw new AppError("Selected Buggy option does not belong to this service", 400);
+    }
+    if (selectedPkg && !selectedPkg.isActive) {
+      throw new AppError("Selected Buggy option is currently inactive", 400);
+    }
+
+    const buggySnapshot = calculateBuggyPricing(serviceMeta.buggyPricingConfig, {
+      buggyQuantity: input.packageQuantity ?? 1,
+      riders: input.riders ?? 0,
+      adultPassengers: input.passengers ?? input.adults ?? 0,
+      childPassengers: input.children ?? 0,
+      maxCapacityPerBuggy: selectedPkg?.maxCapacity ?? 2,
+      currency: selectedPkg?.currency || service.pricing[0]?.currency || "THB",
+    });
+
+    const now = new Date();
+    const activePricing = service.pricing.find(
+      (p) => (!p.validFrom || p.validFrom <= now) && (!p.validTo || p.validTo >= now)
+    );
+    const taxRate = activePricing ? Number(activePricing.taxRate ?? 0) : 0;
+    const subtotalWithPickup = Math.round((buggySnapshot.subtotal + pickupSurcharge) * 100) / 100;
+    const taxAmount =
+      taxRate > 0 ? Math.round(((subtotalWithPickup * taxRate) / 100) * 100) / 100 : 0;
+    const finalPrice = Math.round((subtotalWithPickup + taxAmount) * 100) / 100;
+
+    return {
+      currency: buggySnapshot.currency,
+      basePrice: subtotalWithPickup,
+      finalPrice,
+      packagePriceSnapshot:
+        buggySnapshot.riderPrice > 0
+          ? buggySnapshot.riderPrice
+          : buggySnapshot.adultPassengerPrice,
+      netPriceSnapshot: selectedPkg?.netPrice != null ? Number(selectedPkg.netPrice) : null,
+      pickupSurcharge,
+      payableOnDayTransferCharge,
+      taxAmount,
+      departureTime: resolvedDepartureTime,
+      pickupLocation: resolvedPickupLocation,
+      packageId: selectedPkg?.id ?? null,
+      packageQuantity: buggySnapshot.buggyQuantity,
+      timeSlotId: resolvedTimeSlotId,
+      pickupZoneId: resolvedPickupZoneId,
+      buggyPricingSnapshot: buggySnapshot,
     };
   }
 
