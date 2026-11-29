@@ -2,6 +2,11 @@ import AppError from "../../shared/utils/AppError.js";
 import { prisma } from "../../lib/prisma.js";
 import * as bookingRepository from "./bookingRepository.js";
 import * as pricingService from "../pricing/pricingService.js";
+import {
+  calculateAtvPricing,
+  isAtvPricingConfig,
+  type AtvPricingSnapshot,
+} from "../pricing/atvPricing.js";
 import * as notificationService from "../notification/notificationService.js";
 import { parsePagination } from "../../shared/utils/pagination.js";
 import { generateSecureToken, hashToken } from "../payment/tokenUtils.js";
@@ -73,6 +78,7 @@ export interface PricingEvaluationResult {
   }>;
   timeSlotId: string | null;
   pickupZoneId: string | null;
+  atvPricingSnapshot?: AtvPricingSnapshot | null;
 }
 
 export const evaluateBookingPricing = async (
@@ -221,6 +227,58 @@ export const evaluateBookingPricing = async (
   }
 
   let resolvedPickupLocation = input.pickupLocation?.trim() || null;
+
+  // 2b. ATV 3-Mode Pricing (ATV_CHARTER | PER_PERSON | COMBINED)
+  if (serviceMeta.editorType === "ATV" && isAtvPricingConfig(serviceMeta.atvPricingConfig)) {
+    const selectedPkg = input.packageId
+      ? service.packages.find((p) => p.id === input.packageId)
+      : service.packages.find((p) => p.isActive) ?? service.packages[0];
+
+    if (input.packageId && !selectedPkg) {
+      throw new AppError("Selected ATV option does not belong to this service", 400);
+    }
+    if (selectedPkg && !selectedPkg.isActive) {
+      throw new AppError("Selected ATV option is currently inactive", 400);
+    }
+
+    const atvSnapshot = calculateAtvPricing(serviceMeta.atvPricingConfig, {
+      atvQuantity: input.packageQuantity ?? 1,
+      adults: input.adults,
+      children: input.children,
+      infants: input.infants,
+      fallbackAtvCharterPrice: selectedPkg ? Number(selectedPkg.sellingPrice) : 0,
+      maxCapacityPerAtv: selectedPkg?.maxCapacity ?? 2,
+      currency: selectedPkg?.currency || service.pricing[0]?.currency || "THB",
+    });
+
+    const now = new Date();
+    const activePricing = service.pricing.find(
+      (p) => (!p.validFrom || p.validFrom <= now) && (!p.validTo || p.validTo >= now)
+    );
+    const taxRate = activePricing ? Number(activePricing.taxRate ?? 0) : 0;
+    const subtotalWithPickup = Math.round((atvSnapshot.subtotal + pickupSurcharge) * 100) / 100;
+    const taxAmount =
+      taxRate > 0 ? Math.round(((subtotalWithPickup * taxRate) / 100) * 100) / 100 : 0;
+    const finalPrice = Math.round((subtotalWithPickup + taxAmount) * 100) / 100;
+
+    return {
+      currency: atvSnapshot.currency,
+      basePrice: subtotalWithPickup,
+      finalPrice,
+      packagePriceSnapshot: atvSnapshot.atvCharterPrice > 0 ? atvSnapshot.atvCharterPrice : atvSnapshot.adultPrice,
+      netPriceSnapshot: selectedPkg?.netPrice != null ? Number(selectedPkg.netPrice) : null,
+      pickupSurcharge,
+      payableOnDayTransferCharge,
+      taxAmount,
+      departureTime: resolvedDepartureTime,
+      pickupLocation: resolvedPickupLocation,
+      packageId: selectedPkg?.id ?? null,
+      packageQuantity: atvSnapshot.atvQuantity > 0 ? atvSnapshot.atvQuantity : 1,
+      timeSlotId: resolvedTimeSlotId,
+      pickupZoneId: resolvedPickupZoneId,
+      atvPricingSnapshot: atvSnapshot,
+    };
+  }
 
   // 3. Multi-model package selection (e.g. multiple Jet Ski models in one booking)
   if (Array.isArray(input.packageItems) && input.packageItems.length > 0) {
