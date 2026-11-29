@@ -19,6 +19,7 @@ export const createBookingSchema = yup.object({
   departureTime: yup.string().trim().max(50).optional(),
   pickupLocation: yup.string().trim().max(500).optional(),
   isPrivateTransfer: yup.boolean().optional(),
+  includeLanguageGuide: yup.boolean().optional(),
   proposedPrice: yup.number().min(0, "Proposed price must be at least 0").optional(),
   travelDate: yup.string().trim().optional(),
   adults: yup.number().integer("Adults must be an integer").min(1, "At least 1 adult is required").max(50, "Maximum 50 adults per booking").optional(),
@@ -57,6 +58,7 @@ export const createStaffBookingSchema = yup
     departureTime: yup.string().trim().max(50).optional(),
     pickupLocation: yup.string().trim().max(500).optional(),
     isPrivateTransfer: yup.boolean().optional(),
+  includeLanguageGuide: yup.boolean().optional(),
     travelDate: yup.string().trim().optional(),
     adults: yup
       .number()
@@ -213,6 +215,7 @@ export const createGuestBookingSchema = yup.object({
   departureTime: yup.string().trim().max(50).optional(),
   pickupLocation: yup.string().trim().max(500).optional(),
   isPrivateTransfer: yup.boolean().optional(),
+  includeLanguageGuide: yup.boolean().optional(),
   travelDate: yup.string().trim().optional(),
   adults: yup
     .number()
@@ -261,6 +264,7 @@ export const amendStaffBookingSchema = yup.object({
   timeSlotId: yup.string().uuid("Invalid time slot ID").optional(),
   pickupZoneId: yup.string().uuid("Invalid pickup zone ID").optional(),
   isPrivateTransfer: yup.boolean().optional(),
+  includeLanguageGuide: yup.boolean().optional(),
   adults: yup.number().integer("Adults must be an integer").min(1, "At least 1 adult is required").max(50).optional(),
   children: yup.number().integer("Children must be an integer").min(0).max(50).optional(),
   infants: yup.number().integer("Infants must be an integer").min(0).max(50).optional(),
