@@ -85,20 +85,28 @@ export const getOrCreateActiveRevision = async (serviceId: string, actorId?: str
       isAvailable: a.isAvailable,
       capacity: a.capacity,
     })),
-    packages: service.packages.map((p) => ({
-      id: p.id,
-      name: p.name,
-      description: p.description,
-      durationMinutes: p.durationMinutes,
-      boatSize: p.boatSize,
-      minPax: p.minPax,
-      maxCapacity: p.maxCapacity,
-      sellingPrice: Number(p.sellingPrice),
-      netPrice: p.netPrice != null ? Number(p.netPrice) : null,
-      currency: p.currency,
-      isActive: p.isActive,
-      sortOrder: p.sortOrder,
-    })),
+    packages: service.packages.map((p) => {
+      const weights =
+        service.metadata && typeof service.metadata === "object" && !Array.isArray(service.metadata)
+          ? (service.metadata as Record<string, any>).jetskiModelWeights
+          : undefined;
+      const weightVal = weights && typeof weights === "object" ? Number(weights[p.id]) : NaN;
+      return {
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        durationMinutes: p.durationMinutes,
+        boatSize: p.boatSize,
+        minPax: p.minPax,
+        maxCapacity: p.maxCapacity,
+        ...(Number.isFinite(weightVal) && weightVal > 0 ? { maxWeightKg: weightVal } : {}),
+        sellingPrice: Number(p.sellingPrice),
+        netPrice: p.netPrice != null ? Number(p.netPrice) : null,
+        currency: p.currency,
+        isActive: p.isActive,
+        sortOrder: p.sortOrder,
+      };
+    }),
     timeSlots: service.timeSlots.map((s) => ({
       id: s.id,
       name: s.name,
