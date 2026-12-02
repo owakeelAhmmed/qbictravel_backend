@@ -2140,5 +2140,188 @@ export const refundOmisePayment = async (
   };
 };
 
+export interface AddBookingPaymentInput {
+  amount: number;
+  method: import("./paymentTypes.js").PaymentMethodValue;
+  paymentDate?: string;
+  reference?: string;
+  notes?: string;
+  receiptUrl?: string;
+  verified?: boolean;
+}
+
+export const addBookingPayment = async (
+  actorId: string,
+  bookingId: string,
+  input: AddBookingPaymentInput
+) => {
+  const booking = await prisma.booking.findUnique({
+    where: { id: bookingId },
+    include: {
+      payments: {
+        where: { status: "VERIFIED" },
+        select: { amount: true },
+      },
+    },
+  });
+
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  const amountCents = Math.round(Number(input.amount) * 100);
+  if (!Number.isFinite(amountCents) || amountCents <= 0) {
+    throw new AppError("Payment amount must be greater than zero", 400);
+  }
+
+  const finalPriceCents = toCents(booking.finalPrice);
+  const existingVerifiedCents = booking.payments.reduce(
+    (sum, p) => sum + toCents(p.amount),
+    0
+  );
+  const isVerified = input.verified !== false;
+  const newStatus = isVerified ? "VERIFIED" : "SUBMITTED";
+  const paymentDate = input.paymentDate ? new Date(input.paymentDate) : new Date();
+
+  const created = await prisma.$transaction(async (tx) => {
+    const payment = await tx.payment.create({
+      data: {
+        bookingId: booking.id,
+        customerId: booking.customerId,
+        amount: amountCents / 100,
+        currency: booking.currency,
+        method: input.method,
+        status: newStatus,
+        reference: input.reference || null,
+        receiptNote: input.notes || null,
+        receiptUrl: input.receiptUrl || null,
+        paymentDate,
+        submittedAt: new Date(),
+        receivedAt: isVerified ? paymentDate : null,
+        reviewedById: isVerified ? actorId : null,
+        reviewedAt: isVerified ? new Date() : null,
+        reviewNotes: input.notes || null,
+      },
+    });
+
+    const totalVerifiedCents = existingVerifiedCents + (isVerified ? amountCents : 0);
+    const nextBookingPaymentStatus =
+      totalVerifiedCents >= finalPriceCents
+        ? "PAID"
+        : totalVerifiedCents > 0
+          ? "PARTIALLY_PAID"
+          : booking.paymentStatus;
+
+    await tx.booking.update({
+      where: { id: booking.id },
+      data: { paymentStatus: nextBookingPaymentStatus },
+    });
+
+    await tx.bookingHistory.create({
+      data: {
+        bookingId: booking.id,
+        actorId,
+        actorRole: "ADMIN",
+        action: "PAYMENT_ADDED",
+        changes: {
+          amount: amountCents / 100,
+          method: input.method,
+          status: newStatus,
+        },
+      },
+    });
+
+    return {
+      payment,
+      totalPaid: totalVerifiedCents / 100,
+      outstandingBalance: Math.max(0, finalPriceCents - totalVerifiedCents) / 100,
+      bookingPaymentStatus: nextBookingPaymentStatus,
+    };
+  });
+
+  return created;
+};
+
+export interface UpsertManualPaymentLinkInput {
+  externalUrl: string;
+  amount?: number;
+  overrideMinimumDeposit?: boolean;
+  notes?: string;
+  sendEmail?: boolean;
+}
+
+export const upsertManualPaymentLink = async (
+  actorId: string,
+  bookingId: string,
+  input: UpsertManualPaymentLinkInput
+) => {
+  const booking = await prisma.booking.findUnique({
+    where: { id: bookingId },
+    include: { customer: { select: { email: true, name: true } } },
+  });
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  const finalPrice = Number(booking.finalPrice);
+  const { getCheckoutPaymentMethodsConfig } = await import("../setting/settingService.js");
+  const config = await getCheckoutPaymentMethodsConfig();
+  const minPct = config.minimumDepositPercentage ?? 50;
+  const minDeposit = Math.round(((finalPrice * minPct) / 100) * 100) / 100;
+  const requestedAmount = input.amount !== undefined ? Number(input.amount) : minDeposit;
+
+  if (!input.overrideMinimumDeposit && requestedAmount < minDeposit) {
+    throw new AppError(
+      `Deposit amount (${requestedAmount}) cannot be below the minimum ${minPct}% (${minDeposit})`,
+      400
+    );
+  }
+
+  const nodeCrypto = await import("node:crypto");
+  const rawToken = nodeCrypto.randomBytes(24).toString("hex");
+  const tokenHash = nodeCrypto.createHash("sha256").update(rawToken).digest("hex");
+  const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000);
+
+  // Revoke previous active links for this booking
+  await prisma.paymentLink.updateMany({
+    where: { bookingId, status: "ACTIVE" },
+    data: { status: "REVOKED" },
+  });
+
+  const link = await prisma.paymentLink.create({
+    data: {
+      bookingId,
+      tokenHash,
+      externalUrl: input.externalUrl,
+      provider: "MANUAL",
+      mode: "MANUAL",
+      amount: requestedAmount,
+      notes: input.notes || null,
+      sentAt: input.sendEmail ? new Date() : null,
+      sentToEmail: input.sendEmail ? booking.customer?.email || null : null,
+      expiresAt,
+      status: "ACTIVE",
+      createdById: actorId,
+    },
+  });
+
+  await prisma.booking.update({
+    where: { id: bookingId },
+    data: { depositRequiredAmount: minDeposit },
+  });
+
+  return {
+    id: link.id,
+    externalUrl: link.externalUrl,
+    amount: Number(link.amount),
+    minimumDeposit: minDeposit,
+    status: link.status,
+    mode: link.mode,
+    sentAt: link.sentAt,
+    sentToEmail: link.sentToEmail,
+    expiresAt: link.expiresAt,
+  };
+};
+
 
 

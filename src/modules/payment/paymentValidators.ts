@@ -16,6 +16,7 @@ export const createPaymentSchema = yup.object({
     .required("Payment method is required"),
   reference: yup.string().trim().min(3, "Reference is too short").max(100, "Reference is too long").optional(),
   receiptNote: yup.string().trim().max(500, "Receipt note must be at most 500 characters").optional(),
+  receiptUrl: yup.string().trim().max(1000, "Receipt URL must be at most 1000 characters").optional(),
 });
 
 const stripeRedirectUrlValidator = yup

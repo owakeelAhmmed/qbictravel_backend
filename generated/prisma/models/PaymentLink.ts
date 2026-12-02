@@ -20,14 +20,31 @@ export type PaymentLinkModel = runtime.Types.Result.DefaultSelection<Prisma.$Pay
 
 export type AggregatePaymentLink = {
   _count: PaymentLinkCountAggregateOutputType | null
+  _avg: PaymentLinkAvgAggregateOutputType | null
+  _sum: PaymentLinkSumAggregateOutputType | null
   _min: PaymentLinkMinAggregateOutputType | null
   _max: PaymentLinkMaxAggregateOutputType | null
+}
+
+export type PaymentLinkAvgAggregateOutputType = {
+  amount: runtime.Decimal | null
+}
+
+export type PaymentLinkSumAggregateOutputType = {
+  amount: runtime.Decimal | null
 }
 
 export type PaymentLinkMinAggregateOutputType = {
   id: string | null
   bookingId: string | null
   tokenHash: string | null
+  externalUrl: string | null
+  provider: string | null
+  mode: string | null
+  amount: runtime.Decimal | null
+  sentAt: Date | null
+  sentToEmail: string | null
+  notes: string | null
   expiresAt: Date | null
   status: $Enums.PaymentLinkStatus | null
   createdById: string | null
@@ -39,6 +56,13 @@ export type PaymentLinkMaxAggregateOutputType = {
   id: string | null
   bookingId: string | null
   tokenHash: string | null
+  externalUrl: string | null
+  provider: string | null
+  mode: string | null
+  amount: runtime.Decimal | null
+  sentAt: Date | null
+  sentToEmail: string | null
+  notes: string | null
   expiresAt: Date | null
   status: $Enums.PaymentLinkStatus | null
   createdById: string | null
@@ -50,6 +74,13 @@ export type PaymentLinkCountAggregateOutputType = {
   id: number
   bookingId: number
   tokenHash: number
+  externalUrl: number
+  provider: number
+  mode: number
+  amount: number
+  sentAt: number
+  sentToEmail: number
+  notes: number
   expiresAt: number
   status: number
   createdById: number
@@ -59,10 +90,25 @@ export type PaymentLinkCountAggregateOutputType = {
 }
 
 
+export type PaymentLinkAvgAggregateInputType = {
+  amount?: true
+}
+
+export type PaymentLinkSumAggregateInputType = {
+  amount?: true
+}
+
 export type PaymentLinkMinAggregateInputType = {
   id?: true
   bookingId?: true
   tokenHash?: true
+  externalUrl?: true
+  provider?: true
+  mode?: true
+  amount?: true
+  sentAt?: true
+  sentToEmail?: true
+  notes?: true
   expiresAt?: true
   status?: true
   createdById?: true
@@ -74,6 +120,13 @@ export type PaymentLinkMaxAggregateInputType = {
   id?: true
   bookingId?: true
   tokenHash?: true
+  externalUrl?: true
+  provider?: true
+  mode?: true
+  amount?: true
+  sentAt?: true
+  sentToEmail?: true
+  notes?: true
   expiresAt?: true
   status?: true
   createdById?: true
@@ -85,6 +138,13 @@ export type PaymentLinkCountAggregateInputType = {
   id?: true
   bookingId?: true
   tokenHash?: true
+  externalUrl?: true
+  provider?: true
+  mode?: true
+  amount?: true
+  sentAt?: true
+  sentToEmail?: true
+  notes?: true
   expiresAt?: true
   status?: true
   createdById?: true
@@ -131,6 +191,18 @@ export type PaymentLinkAggregateArgs<ExtArgs extends runtime.Types.Extensions.In
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: PaymentLinkAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: PaymentLinkSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: PaymentLinkMinAggregateInputType
@@ -161,6 +233,8 @@ export type PaymentLinkGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   _count?: PaymentLinkCountAggregateInputType | true
+  _avg?: PaymentLinkAvgAggregateInputType
+  _sum?: PaymentLinkSumAggregateInputType
   _min?: PaymentLinkMinAggregateInputType
   _max?: PaymentLinkMaxAggregateInputType
 }
@@ -169,12 +243,21 @@ export type PaymentLinkGroupByOutputType = {
   id: string
   bookingId: string
   tokenHash: string
+  externalUrl: string | null
+  provider: string | null
+  mode: string
+  amount: runtime.Decimal | null
+  sentAt: Date | null
+  sentToEmail: string | null
+  notes: string | null
   expiresAt: Date
   status: $Enums.PaymentLinkStatus
   createdById: string | null
   createdAt: Date
   updatedAt: Date
   _count: PaymentLinkCountAggregateOutputType | null
+  _avg: PaymentLinkAvgAggregateOutputType | null
+  _sum: PaymentLinkSumAggregateOutputType | null
   _min: PaymentLinkMinAggregateOutputType | null
   _max: PaymentLinkMaxAggregateOutputType | null
 }
@@ -201,6 +284,13 @@ export type PaymentLinkWhereInput = {
   id?: Prisma.StringFilter<"PaymentLink"> | string
   bookingId?: Prisma.StringFilter<"PaymentLink"> | string
   tokenHash?: Prisma.StringFilter<"PaymentLink"> | string
+  externalUrl?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  provider?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  mode?: Prisma.StringFilter<"PaymentLink"> | string
+  amount?: Prisma.DecimalNullableFilter<"PaymentLink"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.DateTimeNullableFilter<"PaymentLink"> | Date | string | null
+  sentToEmail?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  notes?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"PaymentLink"> | Date | string
   status?: Prisma.EnumPaymentLinkStatusFilter<"PaymentLink"> | $Enums.PaymentLinkStatus
   createdById?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
@@ -214,6 +304,13 @@ export type PaymentLinkOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   bookingId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  externalUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  provider?: Prisma.SortOrderInput | Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  amount?: Prisma.SortOrderInput | Prisma.SortOrder
+  sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sentToEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -230,6 +327,13 @@ export type PaymentLinkWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.PaymentLinkWhereInput[]
   NOT?: Prisma.PaymentLinkWhereInput | Prisma.PaymentLinkWhereInput[]
   bookingId?: Prisma.StringFilter<"PaymentLink"> | string
+  externalUrl?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  provider?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  mode?: Prisma.StringFilter<"PaymentLink"> | string
+  amount?: Prisma.DecimalNullableFilter<"PaymentLink"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.DateTimeNullableFilter<"PaymentLink"> | Date | string | null
+  sentToEmail?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  notes?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"PaymentLink"> | Date | string
   status?: Prisma.EnumPaymentLinkStatusFilter<"PaymentLink"> | $Enums.PaymentLinkStatus
   createdById?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
@@ -243,14 +347,23 @@ export type PaymentLinkOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   bookingId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  externalUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  provider?: Prisma.SortOrderInput | Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  amount?: Prisma.SortOrderInput | Prisma.SortOrder
+  sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  sentToEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PaymentLinkCountOrderByAggregateInput
+  _avg?: Prisma.PaymentLinkAvgOrderByAggregateInput
   _max?: Prisma.PaymentLinkMaxOrderByAggregateInput
   _min?: Prisma.PaymentLinkMinOrderByAggregateInput
+  _sum?: Prisma.PaymentLinkSumOrderByAggregateInput
 }
 
 export type PaymentLinkScalarWhereWithAggregatesInput = {
@@ -260,6 +373,13 @@ export type PaymentLinkScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"PaymentLink"> | string
   bookingId?: Prisma.StringWithAggregatesFilter<"PaymentLink"> | string
   tokenHash?: Prisma.StringWithAggregatesFilter<"PaymentLink"> | string
+  externalUrl?: Prisma.StringNullableWithAggregatesFilter<"PaymentLink"> | string | null
+  provider?: Prisma.StringNullableWithAggregatesFilter<"PaymentLink"> | string | null
+  mode?: Prisma.StringWithAggregatesFilter<"PaymentLink"> | string
+  amount?: Prisma.DecimalNullableWithAggregatesFilter<"PaymentLink"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PaymentLink"> | Date | string | null
+  sentToEmail?: Prisma.StringNullableWithAggregatesFilter<"PaymentLink"> | string | null
+  notes?: Prisma.StringNullableWithAggregatesFilter<"PaymentLink"> | string | null
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"PaymentLink"> | Date | string
   status?: Prisma.EnumPaymentLinkStatusWithAggregatesFilter<"PaymentLink"> | $Enums.PaymentLinkStatus
   createdById?: Prisma.StringNullableWithAggregatesFilter<"PaymentLink"> | string | null
@@ -270,6 +390,13 @@ export type PaymentLinkScalarWhereWithAggregatesInput = {
 export type PaymentLinkCreateInput = {
   id?: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdAt?: Date | string
@@ -282,6 +409,13 @@ export type PaymentLinkUncheckedCreateInput = {
   id?: string
   bookingId: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdById?: string | null
@@ -292,6 +426,13 @@ export type PaymentLinkUncheckedCreateInput = {
 export type PaymentLinkUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -304,6 +445,13 @@ export type PaymentLinkUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -315,6 +463,13 @@ export type PaymentLinkCreateManyInput = {
   id?: string
   bookingId: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdById?: string | null
@@ -325,6 +480,13 @@ export type PaymentLinkCreateManyInput = {
 export type PaymentLinkUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -335,6 +497,13 @@ export type PaymentLinkUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -356,6 +525,13 @@ export type PaymentLinkCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bookingId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  externalUrl?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  amount?: Prisma.SortOrder
+  sentAt?: Prisma.SortOrder
+  sentToEmail?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -363,10 +539,21 @@ export type PaymentLinkCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type PaymentLinkAvgOrderByAggregateInput = {
+  amount?: Prisma.SortOrder
+}
+
 export type PaymentLinkMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bookingId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  externalUrl?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  amount?: Prisma.SortOrder
+  sentAt?: Prisma.SortOrder
+  sentToEmail?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -378,11 +565,22 @@ export type PaymentLinkMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bookingId?: Prisma.SortOrder
   tokenHash?: Prisma.SortOrder
+  externalUrl?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  amount?: Prisma.SortOrder
+  sentAt?: Prisma.SortOrder
+  sentToEmail?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PaymentLinkSumOrderByAggregateInput = {
+  amount?: Prisma.SortOrder
 }
 
 export type PaymentLinkCreateNestedManyWithoutBookingInput = {
@@ -476,6 +674,13 @@ export type PaymentLinkUncheckedUpdateManyWithoutCreatedByNestedInput = {
 export type PaymentLinkCreateWithoutBookingInput = {
   id?: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdAt?: Date | string
@@ -486,6 +691,13 @@ export type PaymentLinkCreateWithoutBookingInput = {
 export type PaymentLinkUncheckedCreateWithoutBookingInput = {
   id?: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdById?: string | null
@@ -526,6 +738,13 @@ export type PaymentLinkScalarWhereInput = {
   id?: Prisma.StringFilter<"PaymentLink"> | string
   bookingId?: Prisma.StringFilter<"PaymentLink"> | string
   tokenHash?: Prisma.StringFilter<"PaymentLink"> | string
+  externalUrl?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  provider?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  mode?: Prisma.StringFilter<"PaymentLink"> | string
+  amount?: Prisma.DecimalNullableFilter<"PaymentLink"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.DateTimeNullableFilter<"PaymentLink"> | Date | string | null
+  sentToEmail?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
+  notes?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
   expiresAt?: Prisma.DateTimeFilter<"PaymentLink"> | Date | string
   status?: Prisma.EnumPaymentLinkStatusFilter<"PaymentLink"> | $Enums.PaymentLinkStatus
   createdById?: Prisma.StringNullableFilter<"PaymentLink"> | string | null
@@ -536,6 +755,13 @@ export type PaymentLinkScalarWhereInput = {
 export type PaymentLinkCreateWithoutCreatedByInput = {
   id?: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdAt?: Date | string
@@ -547,6 +773,13 @@ export type PaymentLinkUncheckedCreateWithoutCreatedByInput = {
   id?: string
   bookingId: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdAt?: Date | string
@@ -582,6 +815,13 @@ export type PaymentLinkUpdateManyWithWhereWithoutCreatedByInput = {
 export type PaymentLinkCreateManyBookingInput = {
   id?: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdById?: string | null
@@ -592,6 +832,13 @@ export type PaymentLinkCreateManyBookingInput = {
 export type PaymentLinkUpdateWithoutBookingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -602,6 +849,13 @@ export type PaymentLinkUpdateWithoutBookingInput = {
 export type PaymentLinkUncheckedUpdateWithoutBookingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -612,6 +866,13 @@ export type PaymentLinkUncheckedUpdateWithoutBookingInput = {
 export type PaymentLinkUncheckedUpdateManyWithoutBookingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -623,6 +884,13 @@ export type PaymentLinkCreateManyCreatedByInput = {
   id?: string
   bookingId: string
   tokenHash: string
+  externalUrl?: string | null
+  provider?: string | null
+  mode?: string
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Date | string | null
+  sentToEmail?: string | null
+  notes?: string | null
   expiresAt: Date | string
   status?: $Enums.PaymentLinkStatus
   createdAt?: Date | string
@@ -632,6 +900,13 @@ export type PaymentLinkCreateManyCreatedByInput = {
 export type PaymentLinkUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -643,6 +918,13 @@ export type PaymentLinkUncheckedUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -653,6 +935,13 @@ export type PaymentLinkUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingId?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  externalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sentToEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumPaymentLinkStatusFieldUpdateOperationsInput | $Enums.PaymentLinkStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -665,6 +954,13 @@ export type PaymentLinkSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   bookingId?: boolean
   tokenHash?: boolean
+  externalUrl?: boolean
+  provider?: boolean
+  mode?: boolean
+  amount?: boolean
+  sentAt?: boolean
+  sentToEmail?: boolean
+  notes?: boolean
   expiresAt?: boolean
   status?: boolean
   createdById?: boolean
@@ -678,6 +974,13 @@ export type PaymentLinkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   bookingId?: boolean
   tokenHash?: boolean
+  externalUrl?: boolean
+  provider?: boolean
+  mode?: boolean
+  amount?: boolean
+  sentAt?: boolean
+  sentToEmail?: boolean
+  notes?: boolean
   expiresAt?: boolean
   status?: boolean
   createdById?: boolean
@@ -691,6 +994,13 @@ export type PaymentLinkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   bookingId?: boolean
   tokenHash?: boolean
+  externalUrl?: boolean
+  provider?: boolean
+  mode?: boolean
+  amount?: boolean
+  sentAt?: boolean
+  sentToEmail?: boolean
+  notes?: boolean
   expiresAt?: boolean
   status?: boolean
   createdById?: boolean
@@ -704,6 +1014,13 @@ export type PaymentLinkSelectScalar = {
   id?: boolean
   bookingId?: boolean
   tokenHash?: boolean
+  externalUrl?: boolean
+  provider?: boolean
+  mode?: boolean
+  amount?: boolean
+  sentAt?: boolean
+  sentToEmail?: boolean
+  notes?: boolean
   expiresAt?: boolean
   status?: boolean
   createdById?: boolean
@@ -711,7 +1028,7 @@ export type PaymentLinkSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaymentLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookingId" | "tokenHash" | "expiresAt" | "status" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentLink"]>
+export type PaymentLinkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookingId" | "tokenHash" | "externalUrl" | "provider" | "mode" | "amount" | "sentAt" | "sentToEmail" | "notes" | "expiresAt" | "status" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentLink"]>
 export type PaymentLinkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.PaymentLink$createdByArgs<ExtArgs>
@@ -735,6 +1052,13 @@ export type $PaymentLinkPayload<ExtArgs extends runtime.Types.Extensions.Interna
     id: string
     bookingId: string
     tokenHash: string
+    externalUrl: string | null
+    provider: string | null
+    mode: string
+    amount: runtime.Decimal | null
+    sentAt: Date | null
+    sentToEmail: string | null
+    notes: string | null
     expiresAt: Date
     status: $Enums.PaymentLinkStatus
     createdById: string | null
@@ -1168,6 +1492,13 @@ export interface PaymentLinkFieldRefs {
   readonly id: Prisma.FieldRef<"PaymentLink", 'String'>
   readonly bookingId: Prisma.FieldRef<"PaymentLink", 'String'>
   readonly tokenHash: Prisma.FieldRef<"PaymentLink", 'String'>
+  readonly externalUrl: Prisma.FieldRef<"PaymentLink", 'String'>
+  readonly provider: Prisma.FieldRef<"PaymentLink", 'String'>
+  readonly mode: Prisma.FieldRef<"PaymentLink", 'String'>
+  readonly amount: Prisma.FieldRef<"PaymentLink", 'Decimal'>
+  readonly sentAt: Prisma.FieldRef<"PaymentLink", 'DateTime'>
+  readonly sentToEmail: Prisma.FieldRef<"PaymentLink", 'String'>
+  readonly notes: Prisma.FieldRef<"PaymentLink", 'String'>
   readonly expiresAt: Prisma.FieldRef<"PaymentLink", 'DateTime'>
   readonly status: Prisma.FieldRef<"PaymentLink", 'PaymentLinkStatus'>
   readonly createdById: Prisma.FieldRef<"PaymentLink", 'String'>

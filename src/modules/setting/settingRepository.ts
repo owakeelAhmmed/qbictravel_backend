@@ -32,6 +32,15 @@ export const getSettingByKey = async (key: string) => {
 /**
  * Upsert a plaintext setting.
  */
+const resolveValidUserId = async (updatedById?: string): Promise<string | undefined> => {
+  if (!updatedById || updatedById === "system") return undefined;
+  const user = await prisma.user.findUnique({
+    where: { id: updatedById },
+    select: { id: true },
+  });
+  return user?.id;
+};
+
 export const setPlaintextSetting = async (
   category: string,
   key: string,
@@ -39,6 +48,7 @@ export const setPlaintextSetting = async (
   updatedById?: string,
   description?: string
 ) => {
+  const validUpdatedById = await resolveValidUserId(updatedById);
   return prisma.systemSetting.upsert({
     where: { key },
     create: {
@@ -48,7 +58,7 @@ export const setPlaintextSetting = async (
       isSecret: false,
       encryptedValue: null,
       description,
-      updatedById,
+      updatedById: validUpdatedById,
     },
     update: {
       category,
@@ -56,7 +66,7 @@ export const setPlaintextSetting = async (
       isSecret: false,
       encryptedValue: null,
       description: description ?? undefined,
-      updatedById,
+      updatedById: validUpdatedById,
     },
   });
 };

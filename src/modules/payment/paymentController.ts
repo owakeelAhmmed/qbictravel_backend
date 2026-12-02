@@ -300,4 +300,38 @@ export const verifyPublicOmisePayment = async (req: Request, res: Response, next
   }
 };
 
+export const addBookingPayment = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const result = await paymentService.addBookingPayment(
+      req.user!.id,
+      String(req.params.bookingId),
+      req.body
+    );
+    sendResponse(res, 201, true, "Booking payment added successfully", result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const upsertManualPaymentLink = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const result = await paymentService.upsertManualPaymentLink(
+      req.user!.id,
+      String(req.params.bookingId),
+      req.body
+    );
+    sendResponse(res, 201, true, "Manual payment link saved successfully", result);
+  } catch (error) {
+    next(error);
+  }
+};
+
 

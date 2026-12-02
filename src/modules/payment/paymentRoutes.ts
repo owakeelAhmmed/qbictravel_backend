@@ -567,4 +567,28 @@ router.post(
   paymentController.recordPayment
 );
 
+router.post(
+  "/admin/bookings/:bookingId/payments",
+  authMiddleware,
+  requirePermission("payments.record"),
+  validate(paymentBookingIdParamSchema, "params"),
+  paymentController.addBookingPayment
+);
+
+router.post(
+  "/staff/bookings/:bookingId/payments",
+  authMiddleware,
+  requirePermission("payments.record"),
+  validate(paymentBookingIdParamSchema, "params"),
+  paymentController.addBookingPayment
+);
+
+router.post(
+  "/admin/bookings/:bookingId/manual-payment-link",
+  authMiddleware,
+  requirePermission("payments.record"),
+  validate(paymentBookingIdParamSchema, "params"),
+  paymentController.upsertManualPaymentLink
+);
+
 export default router;

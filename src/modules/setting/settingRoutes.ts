@@ -281,4 +281,23 @@ router.post(
   controller.handlePaymentWebhook
 );
 
+router.get(
+  "/public/payment-methods",
+  controller.getPublicCheckoutPaymentMethods
+);
+
+router.get(
+  "/admin/settings/checkout-payment-methods",
+  authMiddleware,
+  requirePermission("settings.payment.manage"),
+  controller.getCheckoutPaymentMethods
+);
+
+router.put(
+  "/admin/settings/checkout-payment-methods",
+  authMiddleware,
+  requirePermission("settings.payment.manage"),
+  controller.updateCheckoutPaymentMethods
+);
+
 export default router;

@@ -1015,3 +1015,167 @@ export const handlePaymentWebhook = async (
     processedAt: now,
   };
 };
+
+const CHECKOUT_PAYMENT_METHODS_KEY = "payment.checkout_methods_config";
+
+export const DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG: import("./settingTypes.js").CheckoutPaymentMethodsConfig = {
+  minimumDepositPercentage: 50,
+  creditCardLinkMode: "AUTOMATIC",
+  creditCardLink: {
+    enabled: true,
+    instructions: "",
+    emailContent: "",
+  },
+  wise: {
+    enabled: false,
+    accountDetails: "",
+    instructions: "",
+    emailContent: "",
+    proofRequired: true,
+  },
+  revolut: {
+    enabled: false,
+    accountDetails: "",
+    instructions: "",
+    emailContent: "",
+    proofRequired: true,
+  },
+  crypto: {
+    enabled: false,
+    assets: [],
+    exchangeInstructions: "",
+    instructions: "",
+    emailContent: "",
+    proofRequired: true,
+  },
+  cashOffice: {
+    enabled: true,
+    instructions: "",
+    emailContent: "",
+  },
+  paypal: {
+    enabled: true,
+    instructions: "",
+    emailContent: "",
+  },
+  bankTransfer: {
+    enabled: true,
+    accountDetails: "",
+    instructions: "",
+    emailContent: "",
+    proofRequired: false,
+  },
+  omise: {
+    enabled: true,
+    instructions: "",
+  },
+  stripe: {
+    enabled: true,
+    instructions: "",
+  },
+  updatedAt: null,
+};
+
+export const getCheckoutPaymentMethodsConfig = async (): Promise<
+  import("./settingTypes.js").CheckoutPaymentMethodsConfig
+> => {
+  const raw = await repo.getSettingByKey(CHECKOUT_PAYMENT_METHODS_KEY);
+  if (!raw?.value) {
+    return { ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG };
+  }
+  try {
+    const parsed = JSON.parse(raw.value) as Partial<
+      import("./settingTypes.js").CheckoutPaymentMethodsConfig
+    >;
+    return {
+      ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG,
+      ...parsed,
+      creditCardLink: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.creditCardLink,
+        ...(parsed.creditCardLink || {}),
+      },
+      wise: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.wise,
+        ...(parsed.wise || {}),
+      },
+      revolut: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.revolut,
+        ...(parsed.revolut || {}),
+      },
+      crypto: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.crypto,
+        ...(parsed.crypto || {}),
+        assets: Array.isArray(parsed.crypto?.assets) ? parsed.crypto.assets : [],
+      },
+      cashOffice: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.cashOffice,
+        ...(parsed.cashOffice || {}),
+      },
+      paypal: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.paypal,
+        ...(parsed.paypal || {}),
+      },
+      bankTransfer: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.bankTransfer,
+        ...(parsed.bankTransfer || {}),
+      },
+      omise: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.omise,
+        ...(parsed.omise || {}),
+      },
+      stripe: {
+        ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG.stripe,
+        ...(parsed.stripe || {}),
+      },
+      updatedAt: raw.updatedAt?.toISOString() ?? null,
+    };
+  } catch {
+    return { ...DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG };
+  }
+};
+
+export const updateCheckoutPaymentMethodsConfig = async (
+  input: import("./settingTypes.js").UpdateCheckoutPaymentMethodsInput,
+  actor: ActorContext
+): Promise<import("./settingTypes.js").CheckoutPaymentMethodsConfig> => {
+  const current = await getCheckoutPaymentMethodsConfig();
+
+  if (
+    input.minimumDepositPercentage !== undefined &&
+    (input.minimumDepositPercentage < 1 || input.minimumDepositPercentage > 100)
+  ) {
+    throw new AppError("Minimum deposit percentage must be between 1 and 100", 400);
+  }
+
+  const merged: import("./settingTypes.js").CheckoutPaymentMethodsConfig = {
+    ...current,
+    minimumDepositPercentage:
+      input.minimumDepositPercentage ?? current.minimumDepositPercentage,
+    creditCardLinkMode: input.creditCardLinkMode ?? current.creditCardLinkMode,
+    creditCardLink: { ...current.creditCardLink, ...(input.creditCardLink || {}) },
+    wise: { ...current.wise, ...(input.wise || {}) },
+    revolut: { ...current.revolut, ...(input.revolut || {}) },
+    crypto: {
+      ...current.crypto,
+      ...(input.crypto || {}),
+      assets: input.crypto?.assets ?? current.crypto.assets,
+    },
+    cashOffice: { ...current.cashOffice, ...(input.cashOffice || {}) },
+    paypal: { ...current.paypal, ...(input.paypal || {}) },
+    bankTransfer: { ...current.bankTransfer, ...(input.bankTransfer || {}) },
+    omise: { ...current.omise, ...(input.omise || {}) },
+    stripe: { ...current.stripe, ...(input.stripe || {}) },
+    updatedAt: new Date().toISOString(),
+  };
+
+  await repo.setPlaintextSetting(
+    "PAYMENT",
+    CHECKOUT_PAYMENT_METHODS_KEY,
+    JSON.stringify(merged),
+    actor.id,
+    "Checkout payment methods, deposit rules, and customer instructions"
+  );
+
+  invalidateRuntimeConfigCache();
+  return merged;
+};

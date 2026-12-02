@@ -212,3 +212,48 @@ export interface UpdateSmtpSettingsInput {
 export interface SendTestEmailInput {
   recipientEmail: string;
 }
+
+export interface CryptoAssetConfig {
+  symbol: string;
+  name: string;
+  network: string;
+  walletAddress: string;
+  qrCodeUrl?: string;
+  instructions?: string;
+  conversionRule: string;
+  enabled: boolean;
+}
+
+export interface CheckoutPaymentMethodDetail {
+  enabled: boolean;
+  paymentLinkUrl?: string;
+  accountHolderName?: string;
+  supportedCurrency?: string;
+  instructions: string;
+  emailContent: string;
+  accountDetails?: string;
+  proofRequired?: boolean;
+  referenceRequired?: boolean;
+}
+
+export interface CheckoutPaymentMethodsConfig {
+  minimumDepositPercentage: number;
+  creditCardLinkMode: "AUTOMATIC" | "MANUAL";
+  creditCardLink: CheckoutPaymentMethodDetail;
+  wise: CheckoutPaymentMethodDetail;
+  revolut: CheckoutPaymentMethodDetail;
+  crypto: CheckoutPaymentMethodDetail & {
+    assets: CryptoAssetConfig[];
+    exchangeInstructions: string;
+  };
+  cashOffice: CheckoutPaymentMethodDetail;
+  paypal: CheckoutPaymentMethodDetail;
+  bankTransfer: CheckoutPaymentMethodDetail;
+  omise: { enabled: boolean; instructions: string };
+  stripe: { enabled: boolean; instructions: string };
+  updatedAt?: string | null;
+}
+
+export type UpdateCheckoutPaymentMethodsInput = Partial<
+  Omit<CheckoutPaymentMethodsConfig, "updatedAt">
+>;

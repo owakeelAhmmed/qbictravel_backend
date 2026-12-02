@@ -48,6 +48,8 @@ export type PaymentMinAggregateOutputType = {
   omiseChargeId: string | null
   failureReason: string | null
   receiptNote: string | null
+  receiptUrl: string | null
+  paymentDate: Date | null
   submittedAt: Date | null
   receivedAt: Date | null
   reviewedById: string | null
@@ -71,6 +73,8 @@ export type PaymentMaxAggregateOutputType = {
   omiseChargeId: string | null
   failureReason: string | null
   receiptNote: string | null
+  receiptUrl: string | null
+  paymentDate: Date | null
   submittedAt: Date | null
   receivedAt: Date | null
   reviewedById: string | null
@@ -94,6 +98,8 @@ export type PaymentCountAggregateOutputType = {
   omiseChargeId: number
   failureReason: number
   receiptNote: number
+  receiptUrl: number
+  paymentDate: number
   submittedAt: number
   receivedAt: number
   reviewedById: number
@@ -127,6 +133,8 @@ export type PaymentMinAggregateInputType = {
   omiseChargeId?: true
   failureReason?: true
   receiptNote?: true
+  receiptUrl?: true
+  paymentDate?: true
   submittedAt?: true
   receivedAt?: true
   reviewedById?: true
@@ -150,6 +158,8 @@ export type PaymentMaxAggregateInputType = {
   omiseChargeId?: true
   failureReason?: true
   receiptNote?: true
+  receiptUrl?: true
+  paymentDate?: true
   submittedAt?: true
   receivedAt?: true
   reviewedById?: true
@@ -173,6 +183,8 @@ export type PaymentCountAggregateInputType = {
   omiseChargeId?: true
   failureReason?: true
   receiptNote?: true
+  receiptUrl?: true
+  paymentDate?: true
   submittedAt?: true
   receivedAt?: true
   reviewedById?: true
@@ -283,6 +295,8 @@ export type PaymentGroupByOutputType = {
   omiseChargeId: string | null
   failureReason: string | null
   receiptNote: string | null
+  receiptUrl: string | null
+  paymentDate: Date | null
   submittedAt: Date | null
   receivedAt: Date | null
   reviewedById: string | null
@@ -329,6 +343,8 @@ export type PaymentWhereInput = {
   omiseChargeId?: Prisma.StringNullableFilter<"Payment"> | string | null
   failureReason?: Prisma.StringNullableFilter<"Payment"> | string | null
   receiptNote?: Prisma.StringNullableFilter<"Payment"> | string | null
+  receiptUrl?: Prisma.StringNullableFilter<"Payment"> | string | null
+  paymentDate?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   receivedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   reviewedById?: Prisma.StringNullableFilter<"Payment"> | string | null
@@ -359,6 +375,8 @@ export type PaymentOrderByWithRelationInput = {
   omiseChargeId?: Prisma.SortOrderInput | Prisma.SortOrder
   failureReason?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  receiptUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -393,6 +411,8 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   omiseChargeId?: Prisma.StringNullableFilter<"Payment"> | string | null
   failureReason?: Prisma.StringNullableFilter<"Payment"> | string | null
   receiptNote?: Prisma.StringNullableFilter<"Payment"> | string | null
+  receiptUrl?: Prisma.StringNullableFilter<"Payment"> | string | null
+  paymentDate?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   receivedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   reviewedById?: Prisma.StringNullableFilter<"Payment"> | string | null
@@ -423,6 +443,8 @@ export type PaymentOrderByWithAggregationInput = {
   omiseChargeId?: Prisma.SortOrderInput | Prisma.SortOrder
   failureReason?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  receiptUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentDate?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -454,6 +476,8 @@ export type PaymentScalarWhereWithAggregatesInput = {
   omiseChargeId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   failureReason?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   receiptNote?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  receiptUrl?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  paymentDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
   receivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
   reviewedById?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
@@ -475,6 +499,8 @@ export type PaymentCreateInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -504,6 +530,8 @@ export type PaymentUncheckedCreateInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -529,6 +557,8 @@ export type PaymentUpdateInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -558,6 +588,8 @@ export type PaymentUncheckedUpdateInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -585,6 +617,8 @@ export type PaymentCreateManyInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -606,6 +640,8 @@ export type PaymentUpdateManyMutationInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -628,6 +664,8 @@ export type PaymentUncheckedUpdateManyInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -671,6 +709,8 @@ export type PaymentCountOrderByAggregateInput = {
   omiseChargeId?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
   receiptNote?: Prisma.SortOrder
+  receiptUrl?: Prisma.SortOrder
+  paymentDate?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
@@ -698,6 +738,8 @@ export type PaymentMaxOrderByAggregateInput = {
   omiseChargeId?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
   receiptNote?: Prisma.SortOrder
+  receiptUrl?: Prisma.SortOrder
+  paymentDate?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
@@ -721,6 +763,8 @@ export type PaymentMinOrderByAggregateInput = {
   omiseChargeId?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
   receiptNote?: Prisma.SortOrder
+  receiptUrl?: Prisma.SortOrder
+  paymentDate?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   receivedAt?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
@@ -947,6 +991,8 @@ export type PaymentCreateWithoutAffiliateCommissionsInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -975,6 +1021,8 @@ export type PaymentUncheckedCreateWithoutAffiliateCommissionsInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -1015,6 +1063,8 @@ export type PaymentUpdateWithoutAffiliateCommissionsInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1043,6 +1093,8 @@ export type PaymentUncheckedUpdateWithoutAffiliateCommissionsInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1067,6 +1119,8 @@ export type PaymentCreateWithoutBookingInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -1094,6 +1148,8 @@ export type PaymentUncheckedCreateWithoutBookingInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -1150,6 +1206,8 @@ export type PaymentScalarWhereInput = {
   omiseChargeId?: Prisma.StringNullableFilter<"Payment"> | string | null
   failureReason?: Prisma.StringNullableFilter<"Payment"> | string | null
   receiptNote?: Prisma.StringNullableFilter<"Payment"> | string | null
+  receiptUrl?: Prisma.StringNullableFilter<"Payment"> | string | null
+  paymentDate?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   submittedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   receivedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   reviewedById?: Prisma.StringNullableFilter<"Payment"> | string | null
@@ -1171,6 +1229,8 @@ export type PaymentCreateWithoutInvoicesInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -1199,6 +1259,8 @@ export type PaymentUncheckedCreateWithoutInvoicesInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -1239,6 +1301,8 @@ export type PaymentUpdateWithoutInvoicesInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1267,6 +1331,8 @@ export type PaymentUncheckedUpdateWithoutInvoicesInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1291,6 +1357,8 @@ export type PaymentCreateWithoutStripeWebhookEventsInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -1319,6 +1387,8 @@ export type PaymentUncheckedCreateWithoutStripeWebhookEventsInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -1359,6 +1429,8 @@ export type PaymentUpdateWithoutStripeWebhookEventsInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1387,6 +1459,8 @@ export type PaymentUncheckedUpdateWithoutStripeWebhookEventsInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1411,6 +1485,8 @@ export type PaymentCreateWithoutRefundsInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -1439,6 +1515,8 @@ export type PaymentUncheckedCreateWithoutRefundsInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -1479,6 +1557,8 @@ export type PaymentUpdateWithoutRefundsInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1507,6 +1587,8 @@ export type PaymentUncheckedUpdateWithoutRefundsInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1531,6 +1613,8 @@ export type PaymentCreateWithoutCustomerInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -1558,6 +1642,8 @@ export type PaymentUncheckedCreateWithoutCustomerInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -1593,6 +1679,8 @@ export type PaymentCreateWithoutReviewedByInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -1621,6 +1709,8 @@ export type PaymentUncheckedCreateWithoutReviewedByInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -1688,6 +1778,8 @@ export type PaymentCreateManyBookingInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -1709,6 +1801,8 @@ export type PaymentUpdateWithoutBookingInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1736,6 +1830,8 @@ export type PaymentUncheckedUpdateWithoutBookingInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1762,6 +1858,8 @@ export type PaymentUncheckedUpdateManyWithoutBookingInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1784,6 +1882,8 @@ export type PaymentCreateManyCustomerInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedById?: string | null
@@ -1807,6 +1907,8 @@ export type PaymentCreateManyReviewedByInput = {
   omiseChargeId?: string | null
   failureReason?: string | null
   receiptNote?: string | null
+  receiptUrl?: string | null
+  paymentDate?: Date | string | null
   submittedAt?: Date | string | null
   receivedAt?: Date | string | null
   reviewedAt?: Date | string | null
@@ -1827,6 +1929,8 @@ export type PaymentUpdateWithoutCustomerInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1854,6 +1958,8 @@ export type PaymentUncheckedUpdateWithoutCustomerInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1880,6 +1986,8 @@ export type PaymentUncheckedUpdateManyWithoutCustomerInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1901,6 +2009,8 @@ export type PaymentUpdateWithoutReviewedByInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1929,6 +2039,8 @@ export type PaymentUncheckedUpdateWithoutReviewedByInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1955,6 +2067,8 @@ export type PaymentUncheckedUpdateManyWithoutReviewedByInput = {
   omiseChargeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2035,6 +2149,8 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   omiseChargeId?: boolean
   failureReason?: boolean
   receiptNote?: boolean
+  receiptUrl?: boolean
+  paymentDate?: boolean
   submittedAt?: boolean
   receivedAt?: boolean
   reviewedById?: boolean
@@ -2066,6 +2182,8 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   omiseChargeId?: boolean
   failureReason?: boolean
   receiptNote?: boolean
+  receiptUrl?: boolean
+  paymentDate?: boolean
   submittedAt?: boolean
   receivedAt?: boolean
   reviewedById?: boolean
@@ -2092,6 +2210,8 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   omiseChargeId?: boolean
   failureReason?: boolean
   receiptNote?: boolean
+  receiptUrl?: boolean
+  paymentDate?: boolean
   submittedAt?: boolean
   receivedAt?: boolean
   reviewedById?: boolean
@@ -2118,6 +2238,8 @@ export type PaymentSelectScalar = {
   omiseChargeId?: boolean
   failureReason?: boolean
   receiptNote?: boolean
+  receiptUrl?: boolean
+  paymentDate?: boolean
   submittedAt?: boolean
   receivedAt?: boolean
   reviewedById?: boolean
@@ -2127,7 +2249,7 @@ export type PaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookingId" | "customerId" | "amount" | "currency" | "method" | "status" | "reference" | "stripeSessionId" | "stripePaymentIntentId" | "omiseChargeId" | "failureReason" | "receiptNote" | "submittedAt" | "receivedAt" | "reviewedById" | "reviewedAt" | "reviewNotes" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookingId" | "customerId" | "amount" | "currency" | "method" | "status" | "reference" | "stripeSessionId" | "stripePaymentIntentId" | "omiseChargeId" | "failureReason" | "receiptNote" | "receiptUrl" | "paymentDate" | "submittedAt" | "receivedAt" | "reviewedById" | "reviewedAt" | "reviewNotes" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   booking?: boolean | Prisma.BookingDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -2174,6 +2296,8 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     omiseChargeId: string | null
     failureReason: string | null
     receiptNote: string | null
+    receiptUrl: string | null
+    paymentDate: Date | null
     submittedAt: Date | null
     receivedAt: Date | null
     reviewedById: string | null
@@ -2624,6 +2748,8 @@ export interface PaymentFieldRefs {
   readonly omiseChargeId: Prisma.FieldRef<"Payment", 'String'>
   readonly failureReason: Prisma.FieldRef<"Payment", 'String'>
   readonly receiptNote: Prisma.FieldRef<"Payment", 'String'>
+  readonly receiptUrl: Prisma.FieldRef<"Payment", 'String'>
+  readonly paymentDate: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly submittedAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly receivedAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly reviewedById: Prisma.FieldRef<"Payment", 'String'>
