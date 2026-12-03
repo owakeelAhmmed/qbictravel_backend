@@ -1500,6 +1500,20 @@ export const createCustomerOmiseCharge = async (
     throw new AppError("This booking is already paid in full", 409);
   }
 
+  const nonOmisePayment = await prisma.payment.findFirst({
+    where: {
+      bookingId: input.bookingId,
+      method: { in: ["CREDIT_CARD_LINK", "WISE", "REVOLUT", "CRYPTO"] },
+    },
+    select: { method: true },
+  });
+  if (nonOmisePayment) {
+    throw new AppError(
+      `This booking uses ${nonOmisePayment.method} and cannot be paid via Omise`,
+      409
+    );
+  }
+
   // Omise card payments are strictly THB
   if (booking.currency.toUpperCase() !== "THB") {
     throw new AppError(

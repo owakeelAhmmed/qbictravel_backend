@@ -1023,7 +1023,8 @@ export const DEFAULT_CHECKOUT_PAYMENT_METHODS_CONFIG: import("./settingTypes.js"
   creditCardLinkMode: "AUTOMATIC",
   creditCardLink: {
     enabled: true,
-    instructions: "",
+    instructions:
+      "We will send you a payment link to pay a deposit, the remaining amount will be collected day of tour by CASH. Some tours will have card machine, but they do charge up to 5 percent. Please note the tour will get cancelled if deposit not received within 1 hour.",
     emailContent: "",
   },
   wise: {
