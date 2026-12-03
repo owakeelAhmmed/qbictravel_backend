@@ -386,16 +386,66 @@ const notifyBookingParties = async (
           }
         }
 
+        const textBody = compose({
+          recipientName: recipient.name,
+          serviceName: booking.service.name,
+          status: booking.status,
+          paymentStatus: booking.paymentStatus,
+          fulfillmentStatus: booking.fulfillmentStatus,
+        });
+
+        let htmlBody: string | undefined;
+        if (event === "BOOKING_CONFIRMATION" || event === "PAYMENT_CONFIRMATION") {
+          try {
+            const { prisma } = await import("../../lib/prisma.js");
+            const paymentMeta = await prisma.booking.findUnique({
+              where: { id: bookingId },
+              select: {
+                finalPrice: true,
+                currency: true,
+                depositRequiredAmount: true,
+                payments: {
+                  orderBy: { createdAt: "desc" },
+                  take: 1,
+                  select: { method: true },
+                },
+                paymentLinks: {
+                  where: { status: "ACTIVE" },
+                  orderBy: { createdAt: "desc" },
+                  take: 1,
+                  select: { externalUrl: true },
+                },
+              },
+            });
+            const method = paymentMeta?.payments?.[0]?.method;
+            if (
+              method &&
+              ["CREDIT_CARD_LINK", "WISE", "REVOLUT", "CRYPTO"].includes(method)
+            ) {
+              const instructionsHtml = await buildPaymentInstructionsHtml({
+                bookingReference: bookingId,
+                paymentMethod: method,
+                totalAmount: Number(paymentMeta.finalPrice ?? 0),
+                currency: paymentMeta.currency || "THB",
+                depositAmount: paymentMeta.depositRequiredAmount
+                  ? Number(paymentMeta.depositRequiredAmount)
+                  : null,
+                paymentLinkUrl: paymentMeta.paymentLinks?.[0]?.externalUrl || null,
+              });
+              if (instructionsHtml) {
+                htmlBody = `<div style="font-family:sans-serif;line-height:1.5;color:#18282A;"><p>${textBody.replace(/\n/g, "<br/>")}</p>${instructionsHtml}</div>`;
+              }
+            }
+          } catch {
+            // Non-blocking fallback to plain-text email if payment metadata lookup is unavailable
+          }
+        }
+
         await sendEmail({
           to: recipient.email,
           subject,
-          text: compose({
-            recipientName: recipient.name,
-            serviceName: booking.service.name,
-            status: booking.status,
-            paymentStatus: booking.paymentStatus,
-            fulfillmentStatus: booking.fulfillmentStatus,
-          }),
+          text: textBody,
+          ...(htmlBody ? { html: htmlBody } : {}),
           attachments,
         });
       } catch (error) {
@@ -663,26 +713,23 @@ export const buildPaymentInstructionsHtml = async (
     `;
   }
 
-  if (ctx.paymentMethod === "WISE" || ctx.paymentMethod === "REVOLUT") {
-    const detail = ctx.paymentMethod === "WISE" ? config.wise : config.revolut;
+  if (
+    ctx.paymentMethod === "WISE" ||
+    ctx.paymentMethod === "REVOLUT" ||
+    ctx.paymentMethod === "CRYPTO"
+  ) {
+    const revolutUrl = config.revolut.paymentLinkUrl?.trim() || "https://revolut.me/qbictravel";
+    const wiseUrl = config.wise.paymentLinkUrl?.trim() || "https://wise.com/pay/me/carls96";
     return `
       <div style="margin-top:16px;padding:12px;border:1px solid #e5e7eb;border-radius:8px;">
         <p><strong>Booking Reference:</strong> ${ctx.bookingReference}</p>
         <p><strong>Required Full Payment:</strong> ${ctx.currency} ${ctx.totalAmount.toFixed(2)}</p>
-        ${detail.accountDetails ? `<pre style="white-space:pre-wrap;">${detail.accountDetails}</pre>` : ""}
-        ${detail.emailContent ? `<p>${detail.emailContent}</p>` : ""}
-        ${detail.instructions ? `<p>${detail.instructions}</p>` : ""}
-      </div>
-    `;
-  }
-
-  if (ctx.paymentMethod === "CRYPTO") {
-    return `
-      <div style="margin-top:16px;padding:12px;border:1px solid #e5e7eb;border-radius:8px;">
-        <p><strong>Booking Reference:</strong> ${ctx.bookingReference}</p>
-        <p><strong>Required Payment:</strong> ${ctx.currency} ${ctx.totalAmount.toFixed(2)}</p>
+        <p><strong>Revolut Payment Link:</strong> <a href="${revolutUrl}">${revolutUrl}</a></p>
+        ${config.revolut.accountDetails ? `<pre style="white-space:pre-wrap;">${config.revolut.accountDetails}</pre>` : ""}
+        <p><strong>Wise Payment Link:</strong> <a href="${wiseUrl}">${wiseUrl}</a></p>
+        ${config.wise.accountDetails ? `<pre style="white-space:pre-wrap;">${config.wise.accountDetails}</pre>` : ""}
+        ${config.bankTransfer.accountDetails ? `<p><strong>Bank Details:</strong></p><pre style="white-space:pre-wrap;">${config.bankTransfer.accountDetails}</pre>` : ""}
         ${config.crypto.exchangeInstructions ? `<p>${config.crypto.exchangeInstructions}</p>` : ""}
-        ${config.crypto.emailContent ? `<p>${config.crypto.emailContent}</p>` : ""}
         ${config.crypto.instructions ? `<p>${config.crypto.instructions}</p>` : ""}
       </div>
     `;
