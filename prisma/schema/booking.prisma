@@ -33,6 +33,7 @@ model Booking {
   basePrice            Decimal                      @db.Decimal(10, 2)
   proposedPrice        Decimal?                     @db.Decimal(10, 2)
   finalPrice           Decimal                      @db.Decimal(10, 2)
+  depositRequiredAmount Decimal?                    @db.Decimal(10, 2)
   status               BookingStatus                @default(PENDING)
   requiresApproval     Boolean                      @default(false)
   createdAt            DateTime                     @default(now())

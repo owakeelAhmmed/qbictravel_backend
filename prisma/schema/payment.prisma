@@ -12,6 +12,8 @@ model Payment {
   omiseChargeId         String?
   failureReason         String?
   receiptNote           String?
+  receiptUrl            String?
+  paymentDate           DateTime?
   submittedAt           DateTime?
   receivedAt            DateTime?
   reviewedById          String?
@@ -102,6 +104,13 @@ model PaymentLink {
   id          String            @id @default(uuid())
   bookingId   String
   tokenHash   String            @unique
+  externalUrl String?
+  provider    String?
+  mode        String            @default("AUTOMATIC")
+  amount      Decimal?          @db.Decimal(10, 2)
+  sentAt      DateTime?
+  sentToEmail String?
+  notes       String?
   expiresAt   DateTime
   status      PaymentLinkStatus @default(ACTIVE)
   createdById String?
@@ -128,6 +137,10 @@ enum PaymentMethod {
   STRIPE
   PAYPAL
   OMISE
+  CREDIT_CARD_LINK
+  WISE
+  REVOLUT
+  CRYPTO
 }
 
 enum PaymentRecordStatus {

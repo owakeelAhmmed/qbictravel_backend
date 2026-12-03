@@ -161,3 +161,43 @@ export const handlePaymentWebhook = async (
     next(error);
   }
 };
+
+export const getCheckoutPaymentMethods = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const config = await service.getCheckoutPaymentMethodsConfig();
+    sendResponse(res, 200, true, "Checkout payment methods retrieved successfully", config);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateCheckoutPaymentMethods = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const actor = getActorContext(req);
+    const updated = await service.updateCheckoutPaymentMethodsConfig(req.body, actor);
+    sendResponse(res, 200, true, "Checkout payment methods updated successfully", updated);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPublicCheckoutPaymentMethods = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const config = await service.getCheckoutPaymentMethodsConfig();
+    sendResponse(res, 200, true, "Public payment methods retrieved successfully", config);
+  } catch (error) {
+    next(error);
+  }
+};

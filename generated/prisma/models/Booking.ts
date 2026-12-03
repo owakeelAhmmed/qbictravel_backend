@@ -35,6 +35,7 @@ export type BookingAvgAggregateOutputType = {
   basePrice: runtime.Decimal | null
   proposedPrice: runtime.Decimal | null
   finalPrice: runtime.Decimal | null
+  depositRequiredAmount: runtime.Decimal | null
 }
 
 export type BookingSumAggregateOutputType = {
@@ -46,6 +47,7 @@ export type BookingSumAggregateOutputType = {
   basePrice: runtime.Decimal | null
   proposedPrice: runtime.Decimal | null
   finalPrice: runtime.Decimal | null
+  depositRequiredAmount: runtime.Decimal | null
 }
 
 export type BookingMinAggregateOutputType = {
@@ -70,6 +72,7 @@ export type BookingMinAggregateOutputType = {
   basePrice: runtime.Decimal | null
   proposedPrice: runtime.Decimal | null
   finalPrice: runtime.Decimal | null
+  depositRequiredAmount: runtime.Decimal | null
   status: $Enums.BookingStatus | null
   requiresApproval: boolean | null
   createdAt: Date | null
@@ -104,6 +107,7 @@ export type BookingMaxAggregateOutputType = {
   basePrice: runtime.Decimal | null
   proposedPrice: runtime.Decimal | null
   finalPrice: runtime.Decimal | null
+  depositRequiredAmount: runtime.Decimal | null
   status: $Enums.BookingStatus | null
   requiresApproval: boolean | null
   createdAt: Date | null
@@ -138,6 +142,7 @@ export type BookingCountAggregateOutputType = {
   basePrice: number
   proposedPrice: number
   finalPrice: number
+  depositRequiredAmount: number
   status: number
   requiresApproval: number
   createdAt: number
@@ -162,6 +167,7 @@ export type BookingAvgAggregateInputType = {
   basePrice?: true
   proposedPrice?: true
   finalPrice?: true
+  depositRequiredAmount?: true
 }
 
 export type BookingSumAggregateInputType = {
@@ -173,6 +179,7 @@ export type BookingSumAggregateInputType = {
   basePrice?: true
   proposedPrice?: true
   finalPrice?: true
+  depositRequiredAmount?: true
 }
 
 export type BookingMinAggregateInputType = {
@@ -197,6 +204,7 @@ export type BookingMinAggregateInputType = {
   basePrice?: true
   proposedPrice?: true
   finalPrice?: true
+  depositRequiredAmount?: true
   status?: true
   requiresApproval?: true
   createdAt?: true
@@ -231,6 +239,7 @@ export type BookingMaxAggregateInputType = {
   basePrice?: true
   proposedPrice?: true
   finalPrice?: true
+  depositRequiredAmount?: true
   status?: true
   requiresApproval?: true
   createdAt?: true
@@ -265,6 +274,7 @@ export type BookingCountAggregateInputType = {
   basePrice?: true
   proposedPrice?: true
   finalPrice?: true
+  depositRequiredAmount?: true
   status?: true
   requiresApproval?: true
   createdAt?: true
@@ -387,6 +397,7 @@ export type BookingGroupByOutputType = {
   basePrice: runtime.Decimal
   proposedPrice: runtime.Decimal | null
   finalPrice: runtime.Decimal
+  depositRequiredAmount: runtime.Decimal | null
   status: $Enums.BookingStatus
   requiresApproval: boolean
   createdAt: Date
@@ -445,6 +456,7 @@ export type BookingWhereInput = {
   basePrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFilter<"Booking"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -503,6 +515,7 @@ export type BookingOrderByWithRelationInput = {
   basePrice?: Prisma.SortOrder
   proposedPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   finalPrice?: Prisma.SortOrder
+  depositRequiredAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   requiresApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -564,6 +577,7 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   basePrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFilter<"Booking"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -622,6 +636,7 @@ export type BookingOrderByWithAggregationInput = {
   basePrice?: Prisma.SortOrder
   proposedPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   finalPrice?: Prisma.SortOrder
+  depositRequiredAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   requiresApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -665,6 +680,7 @@ export type BookingScalarWhereWithAggregatesInput = {
   basePrice?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.DecimalNullableWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.DecimalNullableWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolWithAggregatesFilter<"Booking"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
@@ -692,6 +708,7 @@ export type BookingCreateInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -749,6 +766,7 @@ export type BookingUncheckedCreateInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -790,6 +808,7 @@ export type BookingUpdateInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -847,6 +866,7 @@ export type BookingUncheckedUpdateInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -896,6 +916,7 @@ export type BookingCreateManyInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -923,6 +944,7 @@ export type BookingUpdateManyMutationInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -957,6 +979,7 @@ export type BookingUncheckedUpdateManyInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -997,6 +1020,7 @@ export type BookingCountOrderByAggregateInput = {
   basePrice?: Prisma.SortOrder
   proposedPrice?: Prisma.SortOrder
   finalPrice?: Prisma.SortOrder
+  depositRequiredAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   requiresApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1019,6 +1043,7 @@ export type BookingAvgOrderByAggregateInput = {
   basePrice?: Prisma.SortOrder
   proposedPrice?: Prisma.SortOrder
   finalPrice?: Prisma.SortOrder
+  depositRequiredAmount?: Prisma.SortOrder
 }
 
 export type BookingMaxOrderByAggregateInput = {
@@ -1043,6 +1068,7 @@ export type BookingMaxOrderByAggregateInput = {
   basePrice?: Prisma.SortOrder
   proposedPrice?: Prisma.SortOrder
   finalPrice?: Prisma.SortOrder
+  depositRequiredAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   requiresApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1077,6 +1103,7 @@ export type BookingMinOrderByAggregateInput = {
   basePrice?: Prisma.SortOrder
   proposedPrice?: Prisma.SortOrder
   finalPrice?: Prisma.SortOrder
+  depositRequiredAmount?: Prisma.SortOrder
   status?: Prisma.SortOrder
   requiresApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1098,6 +1125,7 @@ export type BookingSumOrderByAggregateInput = {
   basePrice?: Prisma.SortOrder
   proposedPrice?: Prisma.SortOrder
   finalPrice?: Prisma.SortOrder
+  depositRequiredAmount?: Prisma.SortOrder
 }
 
 export type BookingNullableScalarRelationFilter = {
@@ -1721,6 +1749,7 @@ export type BookingCreateWithoutAffiliateAttributionInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -1777,6 +1806,7 @@ export type BookingUncheckedCreateWithoutAffiliateAttributionInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -1833,6 +1863,7 @@ export type BookingUpdateWithoutAffiliateAttributionInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1889,6 +1920,7 @@ export type BookingUncheckedUpdateWithoutAffiliateAttributionInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1929,6 +1961,7 @@ export type BookingCreateWithoutAffiliateCommissionsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -1985,6 +2018,7 @@ export type BookingUncheckedCreateWithoutAffiliateCommissionsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2041,6 +2075,7 @@ export type BookingUpdateWithoutAffiliateCommissionsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2097,6 +2132,7 @@ export type BookingUncheckedUpdateWithoutAffiliateCommissionsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2137,6 +2173,7 @@ export type BookingCreateWithoutPriceApprovalInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2193,6 +2230,7 @@ export type BookingUncheckedCreateWithoutPriceApprovalInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2249,6 +2287,7 @@ export type BookingUpdateWithoutPriceApprovalInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2305,6 +2344,7 @@ export type BookingUncheckedUpdateWithoutPriceApprovalInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2345,6 +2385,7 @@ export type BookingCreateWithoutHistoryInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2401,6 +2442,7 @@ export type BookingUncheckedCreateWithoutHistoryInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2457,6 +2499,7 @@ export type BookingUpdateWithoutHistoryInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2513,6 +2556,7 @@ export type BookingUncheckedUpdateWithoutHistoryInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2553,6 +2597,7 @@ export type BookingCreateWithoutDiscountRequestsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2609,6 +2654,7 @@ export type BookingUncheckedCreateWithoutDiscountRequestsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2665,6 +2711,7 @@ export type BookingUpdateWithoutDiscountRequestsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2721,6 +2768,7 @@ export type BookingUncheckedUpdateWithoutDiscountRequestsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2761,6 +2809,7 @@ export type BookingCreateWithoutDiscountAuditEventsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2817,6 +2866,7 @@ export type BookingUncheckedCreateWithoutDiscountAuditEventsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -2873,6 +2923,7 @@ export type BookingUpdateWithoutDiscountAuditEventsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2929,6 +2980,7 @@ export type BookingUncheckedUpdateWithoutDiscountAuditEventsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2969,6 +3021,7 @@ export type BookingCreateWithoutGuestSnapshotInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3025,6 +3078,7 @@ export type BookingUncheckedCreateWithoutGuestSnapshotInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3081,6 +3135,7 @@ export type BookingUpdateWithoutGuestSnapshotInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3137,6 +3192,7 @@ export type BookingUncheckedUpdateWithoutGuestSnapshotInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3177,6 +3233,7 @@ export type BookingCreateWithoutGuestTokensInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3233,6 +3290,7 @@ export type BookingUncheckedCreateWithoutGuestTokensInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3289,6 +3347,7 @@ export type BookingUpdateWithoutGuestTokensInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3345,6 +3404,7 @@ export type BookingUncheckedUpdateWithoutGuestTokensInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3385,6 +3445,7 @@ export type BookingCreateWithoutClaimAuditsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3441,6 +3502,7 @@ export type BookingUncheckedCreateWithoutClaimAuditsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3497,6 +3559,7 @@ export type BookingUpdateWithoutClaimAuditsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3553,6 +3616,7 @@ export type BookingUncheckedUpdateWithoutClaimAuditsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3593,6 +3657,7 @@ export type BookingCreateWithoutInvoicesInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3649,6 +3714,7 @@ export type BookingUncheckedCreateWithoutInvoicesInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3705,6 +3771,7 @@ export type BookingUpdateWithoutInvoicesInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3761,6 +3828,7 @@ export type BookingUncheckedUpdateWithoutInvoicesInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3801,6 +3869,7 @@ export type BookingCreateWithoutCommissionInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3857,6 +3926,7 @@ export type BookingUncheckedCreateWithoutCommissionInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -3913,6 +3983,7 @@ export type BookingUpdateWithoutCommissionInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3969,6 +4040,7 @@ export type BookingUncheckedUpdateWithoutCommissionInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4009,6 +4081,7 @@ export type BookingCreateWithoutPaymentsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4065,6 +4138,7 @@ export type BookingUncheckedCreateWithoutPaymentsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4121,6 +4195,7 @@ export type BookingUpdateWithoutPaymentsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4177,6 +4252,7 @@ export type BookingUncheckedUpdateWithoutPaymentsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4217,6 +4293,7 @@ export type BookingCreateWithoutStripeWebhookEventsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4273,6 +4350,7 @@ export type BookingUncheckedCreateWithoutStripeWebhookEventsInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4329,6 +4407,7 @@ export type BookingUpdateWithoutStripeWebhookEventsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4385,6 +4464,7 @@ export type BookingUncheckedUpdateWithoutStripeWebhookEventsInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4425,6 +4505,7 @@ export type BookingCreateWithoutPaymentLinksInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4481,6 +4562,7 @@ export type BookingUncheckedCreateWithoutPaymentLinksInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4537,6 +4619,7 @@ export type BookingUpdateWithoutPaymentLinksInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4593,6 +4676,7 @@ export type BookingUncheckedUpdateWithoutPaymentLinksInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4633,6 +4717,7 @@ export type BookingCreateWithoutServiceInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4688,6 +4773,7 @@ export type BookingUncheckedCreateWithoutServiceInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4766,6 +4852,7 @@ export type BookingScalarWhereInput = {
   basePrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFilter<"Booking"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -4793,6 +4880,7 @@ export type BookingCreateWithoutAvailabilityInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4848,6 +4936,7 @@ export type BookingUncheckedCreateWithoutAvailabilityInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4915,6 +5004,7 @@ export type BookingCreateWithoutPackageInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -4970,6 +5060,7 @@ export type BookingUncheckedCreateWithoutPackageInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5037,6 +5128,7 @@ export type BookingCreateWithoutTimeSlotInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5092,6 +5184,7 @@ export type BookingUncheckedCreateWithoutTimeSlotInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5159,6 +5252,7 @@ export type BookingCreateWithoutPickupZoneInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5214,6 +5308,7 @@ export type BookingUncheckedCreateWithoutPickupZoneInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5281,6 +5376,7 @@ export type BookingCreateWithoutAgentInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5336,6 +5432,7 @@ export type BookingUncheckedCreateWithoutAgentInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5387,6 +5484,7 @@ export type BookingCreateWithoutCreatedByInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5442,6 +5540,7 @@ export type BookingUncheckedCreateWithoutCreatedByInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5493,6 +5592,7 @@ export type BookingCreateWithoutAssignedStaffInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5549,6 +5649,7 @@ export type BookingUncheckedCreateWithoutAssignedStaffInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5599,6 +5700,7 @@ export type BookingCreateWithoutCustomerInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5654,6 +5756,7 @@ export type BookingUncheckedCreateWithoutCustomerInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5776,6 +5879,7 @@ export type BookingCreateManyServiceInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5803,6 +5907,7 @@ export type BookingUpdateWithoutServiceInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5858,6 +5963,7 @@ export type BookingUncheckedUpdateWithoutServiceInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5906,6 +6012,7 @@ export type BookingUncheckedUpdateManyWithoutServiceInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5940,6 +6047,7 @@ export type BookingCreateManyAvailabilityInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -5967,6 +6075,7 @@ export type BookingUpdateWithoutAvailabilityInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6022,6 +6131,7 @@ export type BookingUncheckedUpdateWithoutAvailabilityInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6070,6 +6180,7 @@ export type BookingUncheckedUpdateManyWithoutAvailabilityInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6104,6 +6215,7 @@ export type BookingCreateManyPackageInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -6131,6 +6243,7 @@ export type BookingUpdateWithoutPackageInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6186,6 +6299,7 @@ export type BookingUncheckedUpdateWithoutPackageInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6234,6 +6348,7 @@ export type BookingUncheckedUpdateManyWithoutPackageInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6268,6 +6383,7 @@ export type BookingCreateManyTimeSlotInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -6295,6 +6411,7 @@ export type BookingUpdateWithoutTimeSlotInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6350,6 +6467,7 @@ export type BookingUncheckedUpdateWithoutTimeSlotInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6398,6 +6516,7 @@ export type BookingUncheckedUpdateManyWithoutTimeSlotInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6432,6 +6551,7 @@ export type BookingCreateManyPickupZoneInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -6459,6 +6579,7 @@ export type BookingUpdateWithoutPickupZoneInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6514,6 +6635,7 @@ export type BookingUncheckedUpdateWithoutPickupZoneInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6562,6 +6684,7 @@ export type BookingUncheckedUpdateManyWithoutPickupZoneInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6596,6 +6719,7 @@ export type BookingCreateManyAgentInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -6630,6 +6754,7 @@ export type BookingCreateManyCreatedByInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -6665,6 +6790,7 @@ export type BookingCreateManyAssignedStaffInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -6698,6 +6824,7 @@ export type BookingCreateManyCustomerInput = {
   basePrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: $Enums.BookingStatus
   requiresApproval?: boolean
   createdAt?: Date | string
@@ -6725,6 +6852,7 @@ export type BookingUpdateWithoutAgentInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6780,6 +6908,7 @@ export type BookingUncheckedUpdateWithoutAgentInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6828,6 +6957,7 @@ export type BookingUncheckedUpdateManyWithoutAgentInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6855,6 +6985,7 @@ export type BookingUpdateWithoutCreatedByInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6910,6 +7041,7 @@ export type BookingUncheckedUpdateWithoutCreatedByInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6958,6 +7090,7 @@ export type BookingUncheckedUpdateManyWithoutCreatedByInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6985,6 +7118,7 @@ export type BookingUpdateWithoutAssignedStaffInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7041,6 +7175,7 @@ export type BookingUncheckedUpdateWithoutAssignedStaffInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7089,6 +7224,7 @@ export type BookingUncheckedUpdateManyWithoutAssignedStaffInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7115,6 +7251,7 @@ export type BookingUpdateWithoutCustomerInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7170,6 +7307,7 @@ export type BookingUncheckedUpdateWithoutCustomerInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7218,6 +7356,7 @@ export type BookingUncheckedUpdateManyWithoutCustomerInput = {
   basePrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   proposedPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   finalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositRequiredAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   requiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7365,6 +7504,7 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   basePrice?: boolean
   proposedPrice?: boolean
   finalPrice?: boolean
+  depositRequiredAmount?: boolean
   status?: boolean
   requiresApproval?: boolean
   createdAt?: boolean
@@ -7424,6 +7564,7 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   basePrice?: boolean
   proposedPrice?: boolean
   finalPrice?: boolean
+  depositRequiredAmount?: boolean
   status?: boolean
   requiresApproval?: boolean
   createdAt?: boolean
@@ -7468,6 +7609,7 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   basePrice?: boolean
   proposedPrice?: boolean
   finalPrice?: boolean
+  depositRequiredAmount?: boolean
   status?: boolean
   requiresApproval?: boolean
   createdAt?: boolean
@@ -7512,6 +7654,7 @@ export type BookingSelectScalar = {
   basePrice?: boolean
   proposedPrice?: boolean
   finalPrice?: boolean
+  depositRequiredAmount?: boolean
   status?: boolean
   requiresApproval?: boolean
   createdAt?: boolean
@@ -7525,7 +7668,7 @@ export type BookingSelectScalar = {
   metadata?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "agentId" | "createdById" | "source" | "serviceId" | "availabilityId" | "packageId" | "packageQuantity" | "timeSlotId" | "pickupZoneId" | "departureTime" | "pickupLocation" | "packagePriceSnapshot" | "netPriceSnapshot" | "pickupSurcharge" | "taxAmount" | "currency" | "basePrice" | "proposedPrice" | "finalPrice" | "status" | "requiresApproval" | "createdAt" | "updatedAt" | "paymentStatus" | "fulfillmentStatus" | "notes" | "internalNotes" | "assignedStaffId" | "isGuest" | "metadata", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "agentId" | "createdById" | "source" | "serviceId" | "availabilityId" | "packageId" | "packageQuantity" | "timeSlotId" | "pickupZoneId" | "departureTime" | "pickupLocation" | "packagePriceSnapshot" | "netPriceSnapshot" | "pickupSurcharge" | "taxAmount" | "currency" | "basePrice" | "proposedPrice" | "finalPrice" | "depositRequiredAmount" | "status" | "requiresApproval" | "createdAt" | "updatedAt" | "paymentStatus" | "fulfillmentStatus" | "notes" | "internalNotes" | "assignedStaffId" | "isGuest" | "metadata", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   agent?: boolean | Prisma.Booking$agentArgs<ExtArgs>
   createdBy?: boolean | Prisma.Booking$createdByArgs<ExtArgs>
@@ -7624,6 +7767,7 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     basePrice: runtime.Decimal
     proposedPrice: runtime.Decimal | null
     finalPrice: runtime.Decimal
+    depositRequiredAmount: runtime.Decimal | null
     status: $Enums.BookingStatus
     requiresApproval: boolean
     createdAt: Date
@@ -8102,6 +8246,7 @@ export interface BookingFieldRefs {
   readonly basePrice: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly proposedPrice: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly finalPrice: Prisma.FieldRef<"Booking", 'Decimal'>
+  readonly depositRequiredAmount: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
   readonly requiresApproval: Prisma.FieldRef<"Booking", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>

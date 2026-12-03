@@ -230,7 +230,11 @@ export const PaymentMethod = {
   OTHER: 'OTHER',
   STRIPE: 'STRIPE',
   PAYPAL: 'PAYPAL',
-  OMISE: 'OMISE'
+  OMISE: 'OMISE',
+  CREDIT_CARD_LINK: 'CREDIT_CARD_LINK',
+  WISE: 'WISE',
+  REVOLUT: 'REVOLUT',
+  CRYPTO: 'CRYPTO'
 } as const
 
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]

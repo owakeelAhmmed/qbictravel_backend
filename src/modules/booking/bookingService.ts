@@ -611,6 +611,13 @@ export const evaluateBookingPricing = async (
       }
       totalQuantity += qty;
 
+      const metaWeights =
+        service.metadata && typeof service.metadata === "object" && !Array.isArray(service.metadata)
+          ? ((service.metadata as Record<string, any>).jetskiModelWeights as Record<string, unknown> | undefined)
+          : undefined;
+      const modelWeight =
+        metaWeights && typeof metaWeights === "object" ? Number(metaWeights[pkg.id]) : NaN;
+
       snapshots.push({
         packageId: pkg.id,
         name: pkg.name,
@@ -619,6 +626,7 @@ export const evaluateBookingPricing = async (
         quantity: qty,
         riders,
         maxCapacity: pkg.maxCapacity,
+        ...(Number.isFinite(modelWeight) && modelWeight > 0 ? { maxWeightKg: modelWeight } : {}),
         subtotal,
       });
     }

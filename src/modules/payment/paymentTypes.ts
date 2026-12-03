@@ -1,4 +1,15 @@
-export const PAYMENT_METHODS = ["BANK_TRANSFER", "CASH", "OTHER", "STRIPE", "PAYPAL", "OMISE"] as const;
+export const PAYMENT_METHODS = [
+  "BANK_TRANSFER",
+  "CASH",
+  "OTHER",
+  "STRIPE",
+  "PAYPAL",
+  "OMISE",
+  "CREDIT_CARD_LINK",
+  "WISE",
+  "REVOLUT",
+  "CRYPTO",
+] as const;
 export const PAYMENT_RECORD_STATUSES = [
   "INITIATED",
   "SUBMITTED",

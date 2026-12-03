@@ -156,4 +156,62 @@ describe("Simple Product Builder — Phase 1 Foundation", () => {
     expect(result[0].surchargeOverride).toBeNull();
     expect(result[0].morningPickupTimeOverride).toBe("08:15");
   });
+
+  it("persists model-specific maxWeightKg in Service.metadata.jetskiModelWeights without inventing defaults", async () => {
+    tx.service.findUnique.mockResolvedValueOnce({
+      id: "svc-js-1",
+      version: 1,
+      metadata: { editorType: "JETSKI" },
+      providerName: "Sunrise",
+    });
+    tx.service.update.mockResolvedValueOnce({
+      id: "svc-js-1",
+      version: 2,
+      metadata: { editorType: "JETSKI" },
+      providerName: "Sunrise",
+    });
+    tx.servicePackage.findMany.mockResolvedValueOnce([{ id: "pkg-y1100" }]);
+    tx.servicePackage.create.mockResolvedValueOnce({ id: "pkg-seadoo-new" });
+
+    await updateServiceRecord("svc-js-1", {
+      expectedVersion: 1,
+      packages: [
+        {
+          id: "pkg-y1100",
+          name: "Yamaha 1100cc",
+          durationMinutes: 240,
+          maxCapacity: 2,
+          maxWeightKg: 180,
+          sellingPrice: 5000,
+        } as any,
+        {
+          name: "Sea-Doo GTX 1650cc",
+          durationMinutes: 240,
+          maxCapacity: 2,
+          maxWeightKg: 220,
+          sellingPrice: 7000,
+        } as any,
+        {
+          name: "Yamaha 1800cc",
+          durationMinutes: 240,
+          maxCapacity: 2,
+          maxWeightKg: null,
+          sellingPrice: 6000,
+        } as any,
+      ],
+    });
+
+    expect(tx.service.update).toHaveBeenLastCalledWith({
+      where: { id: "svc-js-1" },
+      data: {
+        metadata: {
+          editorType: "JETSKI",
+          jetskiModelWeights: {
+            "pkg-y1100": 180,
+            "pkg-seadoo-new": 220,
+          },
+        },
+      },
+    });
+  });
 });

@@ -631,3 +631,62 @@ export const getUserPreferences = async (userId: string) => {
 export const setUserPreferences = async (userId: string, input: NotificationPreferencesInput) => {
   return notificationRepository.updatePreferences(userId, input);
 };
+
+export interface BookingPaymentEmailContext {
+  bookingReference: string;
+  paymentMethod: string;
+  totalAmount: number;
+  currency: string;
+  depositAmount?: number | null;
+  paymentLinkUrl?: string | null;
+}
+
+export const buildPaymentInstructionsHtml = async (
+  ctx: BookingPaymentEmailContext
+): Promise<string> => {
+  const { getCheckoutPaymentMethodsConfig } = await import("../setting/settingService.js");
+  const config = await getCheckoutPaymentMethodsConfig();
+  const remaining =
+    ctx.depositAmount && ctx.depositAmount < ctx.totalAmount
+      ? Math.max(0, ctx.totalAmount - ctx.depositAmount)
+      : 0;
+
+  if (ctx.paymentMethod === "CREDIT_CARD_LINK") {
+    return `
+      <div style="margin-top:16px;padding:12px;border:1px solid #e5e7eb;border-radius:8px;">
+        <p><strong>Booking Reference:</strong> ${ctx.bookingReference}</p>
+        <p><strong>Required Deposit:</strong> ${ctx.currency} ${(ctx.depositAmount ?? ctx.totalAmount).toFixed(2)}</p>
+        <p><strong>Remaining Balance:</strong> ${ctx.currency} ${remaining.toFixed(2)}</p>
+        ${ctx.paymentLinkUrl ? `<p><strong>Secure Payment Link:</strong> <a href="${ctx.paymentLinkUrl}">${ctx.paymentLinkUrl}</a></p>` : ""}
+        ${config.creditCardLink.emailContent ? `<p>${config.creditCardLink.emailContent}</p>` : ""}
+      </div>
+    `;
+  }
+
+  if (ctx.paymentMethod === "WISE" || ctx.paymentMethod === "REVOLUT") {
+    const detail = ctx.paymentMethod === "WISE" ? config.wise : config.revolut;
+    return `
+      <div style="margin-top:16px;padding:12px;border:1px solid #e5e7eb;border-radius:8px;">
+        <p><strong>Booking Reference:</strong> ${ctx.bookingReference}</p>
+        <p><strong>Required Full Payment:</strong> ${ctx.currency} ${ctx.totalAmount.toFixed(2)}</p>
+        ${detail.accountDetails ? `<pre style="white-space:pre-wrap;">${detail.accountDetails}</pre>` : ""}
+        ${detail.emailContent ? `<p>${detail.emailContent}</p>` : ""}
+        ${detail.instructions ? `<p>${detail.instructions}</p>` : ""}
+      </div>
+    `;
+  }
+
+  if (ctx.paymentMethod === "CRYPTO") {
+    return `
+      <div style="margin-top:16px;padding:12px;border:1px solid #e5e7eb;border-radius:8px;">
+        <p><strong>Booking Reference:</strong> ${ctx.bookingReference}</p>
+        <p><strong>Required Payment:</strong> ${ctx.currency} ${ctx.totalAmount.toFixed(2)}</p>
+        ${config.crypto.exchangeInstructions ? `<p>${config.crypto.exchangeInstructions}</p>` : ""}
+        ${config.crypto.emailContent ? `<p>${config.crypto.emailContent}</p>` : ""}
+        ${config.crypto.instructions ? `<p>${config.crypto.instructions}</p>` : ""}
+      </div>
+    `;
+  }
+
+  return "";
+};

@@ -231,23 +231,51 @@ export const findPublishedServices = async (
   };
 };
 
-const mapPackageRecord = (record: any, isAdmin = false) => ({
-  id: record.id,
-  serviceId: record.serviceId,
-  name: record.name,
-  description: record.description,
-  durationMinutes: record.durationMinutes,
-  boatSize: record.boatSize,
-  minPax: record.minPax,
-  maxCapacity: record.maxCapacity,
-  sellingPrice: record.sellingPrice ? record.sellingPrice.toNumber() : 0,
-  ...(isAdmin && record.netPrice != null ? { netPrice: record.netPrice.toNumber() } : {}),
-  currency: record.currency,
-  isActive: record.isActive,
-  sortOrder: record.sortOrder,
-  createdAt: record.createdAt,
-  updatedAt: record.updatedAt,
-});
+const extractModelWeightsMap = (metadata: unknown): Record<string, number> => {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+    return {};
+  }
+  const raw = (metadata as Record<string, unknown>).jetskiModelWeights;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return {};
+  }
+  const result: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const num = Number(value);
+    if (Number.isFinite(num) && num > 0) {
+      result[key] = num;
+    }
+  }
+  return result;
+};
+
+const mapPackageRecord = (
+  record: any,
+  isAdmin = false,
+  modelWeights?: Record<string, number>
+) => {
+  const weight = modelWeights?.[record.id];
+  return {
+    id: record.id,
+    serviceId: record.serviceId,
+    name: record.name,
+    description: record.description,
+    durationMinutes: record.durationMinutes,
+    boatSize: record.boatSize,
+    minPax: record.minPax,
+    maxCapacity: record.maxCapacity,
+    ...(weight !== undefined && Number.isFinite(weight) && weight > 0
+      ? { maxWeightKg: weight }
+      : {}),
+    sellingPrice: record.sellingPrice ? record.sellingPrice.toNumber() : 0,
+    ...(isAdmin && record.netPrice != null ? { netPrice: record.netPrice.toNumber() } : {}),
+    currency: record.currency,
+    isActive: record.isActive,
+    sortOrder: record.sortOrder,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  };
+};
 
 const mapPickupZoneRecord = (record: any) => ({
   id: record.id,
@@ -292,10 +320,12 @@ export const findServiceById = async (id: string, includeUnpublished = false): P
 
   if (!result) return null;
 
+  const modelWeights = extractModelWeightsMap(result.metadata);
+
   // Filter inactive relations for public view
   const packages = includeUnpublished
-    ? result.packages.map((p: any) => mapPackageRecord(p, true))
-    : result.packages.filter((p: any) => p.isActive).map((p: any) => mapPackageRecord(p, false));
+    ? result.packages.map((p: any) => mapPackageRecord(p, true, modelWeights))
+    : result.packages.filter((p: any) => p.isActive).map((p: any) => mapPackageRecord(p, false, modelWeights));
 
   const timeSlots = includeUnpublished
     ? result.timeSlots
@@ -703,9 +733,10 @@ export const createServiceRecord = async (data: CreateServiceInput): Promise<Ser
     }
 
     if (packages && packages.length > 0) {
+      const createdWeights: Record<string, number> = {};
       for (let i = 0; i < packages.length; i++) {
-        const pkg = packages[i];
-        await tx.servicePackage.create({
+        const pkg = packages[i] as any;
+        const createdPkg = await tx.servicePackage.create({
           data: {
             serviceId: created.id,
             name: pkg.name,
@@ -719,6 +750,25 @@ export const createServiceRecord = async (data: CreateServiceInput): Promise<Ser
             currency: pkg.currency || "THB",
             isActive: pkg.isActive ?? true,
             sortOrder: toSafeInt(pkg.sortOrder, i),
+          },
+        });
+        const w = toSafeNullableNumber(pkg.maxWeightKg);
+        if (w !== null && w > 0 && createdPkg?.id) {
+          createdWeights[createdPkg.id] = w;
+        }
+      }
+      if (Object.keys(createdWeights).length > 0) {
+        const baseMeta =
+          created.metadata && typeof created.metadata === "object" && !Array.isArray(created.metadata)
+            ? (created.metadata as Record<string, unknown>)
+            : {};
+        await tx.service.update({
+          where: { id: created.id },
+          data: {
+            metadata: {
+              ...baseMeta,
+              jetskiModelWeights: createdWeights,
+            } as any,
           },
         });
       }
@@ -886,6 +936,9 @@ export const updateServiceRecord = async (
       });
       const existingPkgIds = new Set(existingPackages.map((p) => p.id));
       const retainedPkgIds = new Set<string>();
+      const existingWeights = extractModelWeightsMap(updated.metadata);
+      const nextWeights: Record<string, number> = {};
+      let sawWeightField = Object.keys(existingWeights).length > 0;
 
       for (let i = 0; i < packages.length; i++) {
         const pkg = packages[i] as any;
@@ -903,6 +956,7 @@ export const updateServiceRecord = async (
           sortOrder: toSafeInt(pkg.sortOrder, i),
         };
 
+        let persistedPkgId: string | undefined;
         if (pkg.id) {
           if (!existingPkgIds.has(pkg.id)) {
             throw new AppError(`Package ${pkg.id} does not belong to this service`, 400);
@@ -912,11 +966,41 @@ export const updateServiceRecord = async (
             where: { id: pkg.id },
             data: pkgData,
           });
+          persistedPkgId = pkg.id;
         } else {
-          await tx.servicePackage.create({
+          const createdPkg = await tx.servicePackage.create({
             data: { serviceId: id, ...pkgData },
           });
+          persistedPkgId = createdPkg?.id;
         }
+
+        if (persistedPkgId) {
+          if (pkg.maxWeightKg !== undefined) {
+            sawWeightField = true;
+            const w = toSafeNullableNumber(pkg.maxWeightKg);
+            if (w !== null && w > 0) {
+              nextWeights[persistedPkgId] = w;
+            }
+          } else if (existingWeights[persistedPkgId] !== undefined) {
+            nextWeights[persistedPkgId] = existingWeights[persistedPkgId];
+          }
+        }
+      }
+
+      if (sawWeightField) {
+        const currentMeta =
+          updated.metadata && typeof updated.metadata === "object" && !Array.isArray(updated.metadata)
+            ? { ...(updated.metadata as Record<string, unknown>) }
+            : {};
+        if (Object.keys(nextWeights).length > 0) {
+          currentMeta.jetskiModelWeights = nextWeights;
+        } else {
+          delete currentMeta.jetskiModelWeights;
+        }
+        await tx.service.update({
+          where: { id },
+          data: { metadata: currentMeta as any },
+        });
       }
 
       for (const oldId of existingPkgIds) {

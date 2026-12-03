@@ -70,6 +70,7 @@ export interface ServicePackageRecord {
   boatSize: string | null;
   minPax: number;
   maxCapacity: number;
+  maxWeightKg?: number | null;
   sellingPrice: number;
   netPrice?: number | null; // Omitted or masked in customer responses
   currency: string;
@@ -140,6 +141,7 @@ export interface CreateServiceInput {
     boatSize?: string;
     minPax?: number;
     maxCapacity: number;
+    maxWeightKg?: number | null;
     sellingPrice: number;
     netPrice?: number;
     currency?: string;
@@ -192,6 +194,7 @@ export interface UpdateServiceInput {
     boatSize?: string;
     minPax?: number;
     maxCapacity: number;
+    maxWeightKg?: number | null;
     sellingPrice: number;
     netPrice?: number;
     currency?: string;
@@ -232,6 +235,7 @@ export interface CreateServicePackageInput {
   boatSize?: string;
   minPax?: number;
   maxCapacity: number;
+  maxWeightKg?: number | null;
   sellingPrice: number;
   netPrice?: number;
   currency?: string;
@@ -246,6 +250,7 @@ export interface UpdateServicePackageInput {
   boatSize?: string;
   minPax?: number;
   maxCapacity?: number;
+  maxWeightKg?: number | null;
   sellingPrice?: number;
   netPrice?: number;
   currency?: string;
