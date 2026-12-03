@@ -90,4 +90,51 @@ describe("ATV Pricing & Occupancy Engine (calculateAtvPricing)", () => {
       calculateAtvPricing(sampleConfig, { atvQuantity: 0, adults: 1, children: 0 })
     ).toThrow(/at least 1/i);
   });
+
+  it("resolves active durationOptionId for Driver/Passenger pricing and rejects inactive/invalid options", () => {
+    const configWithDurations = {
+      ...sampleConfig,
+      durationOptions: [
+        { id: "d-30m", durationValue: 30, durationUnit: "MINUTES" as const, driverPrice: 1200, passengerPrice: 900, routeDescription: "Sea View + Jungle", isActive: true },
+        { id: "d-60m", durationValue: 60, durationUnit: "MINUTES" as const, driverPrice: 1800, passengerPrice: 1300, routeDescription: "Big Buddha + Sea View + Jungle", isActive: true },
+        { id: "d-90m", durationValue: 1.5, durationUnit: "HOURS" as const, driverPrice: 2200, passengerPrice: 1600, routeDescription: "Big Buddha + Sea View + Jungle", isActive: true },
+        { id: "d-120m", durationValue: 2, durationUnit: "HOURS" as const, driverPrice: 2500, passengerPrice: 2200, routeDescription: "Big Buddha + Sea View + Jungle", isActive: true },
+        { id: "d-off", durationValue: 3, durationUnit: "HOURS" as const, driverPrice: 3000, passengerPrice: 2500, routeDescription: "Inactive", isActive: false },
+      ],
+    };
+
+    const snap = calculateAtvPricing(configWithDurations, {
+      atvQuantity: 1,
+      adults: 1,
+      children: 0,
+      durationOptionId: "d-90m",
+    });
+    expect(snap.atvCharterPrice).toBe(2200);
+    expect(snap.adultPrice).toBe(1600);
+    expect(snap.subtotal).toBe(3800);
+    expect(snap.durationLabel).toBe("1.5 Hours");
+    expect(snap.routeDescription).toBe("Big Buddha + Sea View + Jungle");
+
+    expect(() =>
+      calculateAtvPricing(configWithDurations, { atvQuantity: 1, adults: 1, durationOptionId: "d-off" })
+    ).toThrow(/invalid or inactive/i);
+
+    expect(() =>
+      calculateAtvPricing(configWithDurations, { atvQuantity: 1, adults: 1, durationOptionId: "missing" })
+    ).toThrow(/invalid or inactive/i);
+
+    expect(() =>
+      calculateAtvPricing(configWithDurations, { atvQuantity: 1, adults: 1 })
+    ).toThrow(/select an ATV duration option/i);
+
+    const allInactiveConfig = {
+      ...sampleConfig,
+      durationOptions: [
+        { id: "d-off", durationValue: 30, durationUnit: "MINUTES" as const, driverPrice: 1200, passengerPrice: 900, isActive: false },
+      ],
+    };
+    expect(() =>
+      calculateAtvPricing(allInactiveConfig, { atvQuantity: 1, adults: 1, durationOptionId: "d-off" })
+    ).toThrow(/no active ATV duration options/i);
+  });
 });

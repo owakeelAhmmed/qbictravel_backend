@@ -1,10 +1,22 @@
 import AppError from "../../shared/utils/AppError.js";
 
+export interface AtvDurationOption {
+  id: string;
+  durationValue: number;
+  durationUnit: "MINUTES" | "HOURS";
+  label?: string;
+  driverPrice: number;
+  passengerPrice: number;
+  routeDescription?: string;
+  isActive: boolean;
+}
+
 export interface AtvPricingConfig {
   atvCharterPrice: number;
   adultPrice: number;
   childPrice: number;
   currency?: string;
+  durationOptions?: AtvDurationOption[];
 }
 
 export interface AtvPricingInput {
@@ -12,6 +24,7 @@ export interface AtvPricingInput {
   adults?: number;
   children?: number;
   infants?: number;
+  durationOptionId?: string;
   fallbackAtvCharterPrice?: number;
   maxCapacityPerAtv?: number;
   currency?: string;
@@ -29,6 +42,9 @@ export interface AtvPricingSnapshot {
   adultSubtotal: number;
   childSubtotal: number;
   subtotal: number;
+  durationOptionId?: string;
+  durationLabel?: string;
+  routeDescription?: string;
 }
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
@@ -55,13 +71,38 @@ export function calculateAtvPricing(
   input: AtvPricingInput
 ): AtvPricingSnapshot {
   const currency = config.currency || input.currency || "THB";
-  const atvCharterPrice = Number(
-    config.atvCharterPrice !== undefined && config.atvCharterPrice !== null
-      ? config.atvCharterPrice
-      : (input.fallbackAtvCharterPrice ?? 0)
-  );
-  const adultPrice = Number(config.adultPrice ?? 0);
-  const childPrice = Number(config.childPrice ?? 0);
+
+  let selectedOption: AtvDurationOption | undefined;
+  const durationOptions = Array.isArray(config.durationOptions) ? config.durationOptions : [];
+  if (durationOptions.length > 0) {
+    const activeOptions = durationOptions.filter((o) => o.isActive);
+    if (activeOptions.length === 0) {
+      throw new AppError("No active ATV duration options are configured", 400);
+    }
+    if (!input.durationOptionId) {
+      throw new AppError("Please select an ATV duration option", 400);
+    }
+    selectedOption = durationOptions.find((o) => o.id === input.durationOptionId);
+    if (!selectedOption || !selectedOption.isActive) {
+      throw new AppError("Selected ATV duration option is invalid or inactive", 400);
+    }
+  } else if (input.durationOptionId) {
+    throw new AppError("Selected ATV duration option is invalid or inactive", 400);
+  }
+
+  const atvCharterPrice = selectedOption
+    ? Number(selectedOption.driverPrice ?? 0)
+    : Number(
+        config.atvCharterPrice !== undefined && config.atvCharterPrice !== null
+          ? config.atvCharterPrice
+          : (input.fallbackAtvCharterPrice ?? 0)
+      );
+  const adultPrice = selectedOption
+    ? Number(selectedOption.passengerPrice ?? 0)
+    : Number(config.adultPrice ?? 0);
+  const childPrice = selectedOption
+    ? Number(selectedOption.passengerPrice ?? 0)
+    : Number(config.childPrice ?? 0);
 
   if (!Number.isFinite(atvCharterPrice) || atvCharterPrice < 0) {
     throw new AppError("ATV Charter Price cannot be negative", 400);
@@ -108,5 +149,16 @@ export function calculateAtvPricing(
     adultSubtotal,
     childSubtotal,
     subtotal,
+    ...(selectedOption
+      ? {
+          durationOptionId: selectedOption.id,
+          durationLabel:
+            selectedOption.label ||
+            `${selectedOption.durationValue} ${
+              selectedOption.durationUnit === "MINUTES" ? "Minutes" : "Hours"
+            }`,
+          routeDescription: selectedOption.routeDescription,
+        }
+      : {}),
   };
 }
