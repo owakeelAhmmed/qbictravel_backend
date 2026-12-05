@@ -21,6 +21,8 @@ export interface AtvPricingConfig {
 
 export interface AtvPricingInput {
   atvQuantity?: number;
+  riderQuantity?: number;
+  passengerQuantity?: number;
   adults?: number;
   children?: number;
   infants?: number;
@@ -42,6 +44,14 @@ export interface AtvPricingSnapshot {
   adultSubtotal: number;
   childSubtotal: number;
   subtotal: number;
+  riderQuantity?: number;
+  riderUnitPrice?: number;
+  riderSubtotal?: number;
+  driverQuantity?: number;
+  driverUnitPrice?: number;
+  passengerQuantity?: number;
+  passengerUnitPrice?: number;
+  passengerSubtotal?: number;
   durationOptionId?: string;
   durationLabel?: string;
   routeDescription?: string;
@@ -90,19 +100,77 @@ export function calculateAtvPricing(
     throw new AppError("Selected ATV duration option is invalid or inactive", 400);
   }
 
-  const atvCharterPrice = selectedOption
-    ? Number(selectedOption.driverPrice ?? 0)
-    : Number(
-        config.atvCharterPrice !== undefined && config.atvCharterPrice !== null
-          ? config.atvCharterPrice
-          : (input.fallbackAtvCharterPrice ?? 0)
+  if (selectedOption) {
+    const rawChildren = Number(input.children ?? 0);
+    if (Number.isFinite(rawChildren) && rawChildren > 0) {
+      throw new AppError("Child pricing is not supported for duration-based ATV bookings; please use Rider and Passenger quantities", 400);
+    }
+    const rawRiders = input.riderQuantity !== undefined ? Number(input.riderQuantity) : Number(input.atvQuantity ?? 1);
+    if (!Number.isFinite(rawRiders) || !Number.isInteger(rawRiders) || rawRiders < 1) {
+      throw new AppError("Rider quantity must be at least 1", 400);
+    }
+    const rawPassengers = input.passengerQuantity !== undefined ? Number(input.passengerQuantity) : Number(input.adults ?? 0);
+    if (!Number.isFinite(rawPassengers) || !Number.isInteger(rawPassengers) || rawPassengers < 0) {
+      throw new AppError("Passenger quantity cannot be negative", 400);
+    }
+    const riderQuantity = rawRiders;
+    const passengerQuantity = rawPassengers;
+    const maxCapacityPerAtv = Math.max(1, Math.floor(Number(input.maxCapacityPerAtv ?? 2)));
+    const maxAllowedPassengers = riderQuantity * maxCapacityPerAtv;
+    if (passengerQuantity > maxAllowedPassengers) {
+      throw new AppError(
+        `Selected ${riderQuantity} Rider(s) accommodate a maximum of ${maxAllowedPassengers} passenger(s) (${passengerQuantity} requested)`,
+        400
       );
-  const adultPrice = selectedOption
-    ? Number(selectedOption.passengerPrice ?? 0)
-    : Number(config.adultPrice ?? 0);
-  const childPrice = selectedOption
-    ? Number(selectedOption.passengerPrice ?? 0)
-    : Number(config.childPrice ?? 0);
+    }
+    const riderUnitPrice = Number(selectedOption.driverPrice ?? 0);
+    const passengerUnitPrice = Number(selectedOption.passengerPrice ?? 0);
+    if (!Number.isFinite(riderUnitPrice) || riderUnitPrice < 0) {
+      throw new AppError("Rider Price cannot be negative", 400);
+    }
+    if (!Number.isFinite(passengerUnitPrice) || passengerUnitPrice < 0) {
+      throw new AppError("Passenger Price cannot be negative", 400);
+    }
+    const riderSubtotal = round2(riderQuantity * riderUnitPrice);
+    const passengerSubtotal = round2(passengerQuantity * passengerUnitPrice);
+    const subtotal = round2(riderSubtotal + passengerSubtotal);
+    const durationLabel =
+      selectedOption.label ||
+      `${selectedOption.durationValue} ${selectedOption.durationUnit === "HOURS" ? (selectedOption.durationValue === 1 ? "Hour" : "Hours") : "Minutes"}`;
+
+    return {
+      currency,
+      atvQuantity: riderQuantity,
+      atvCharterPrice: riderUnitPrice,
+      adultQuantity: passengerQuantity,
+      adultPrice: passengerUnitPrice,
+      childQuantity: 0,
+      childPrice: 0,
+      atvSubtotal: riderSubtotal,
+      adultSubtotal: passengerSubtotal,
+      childSubtotal: 0,
+      subtotal,
+      riderQuantity,
+      riderUnitPrice,
+      riderSubtotal,
+      driverQuantity: riderQuantity,
+      driverUnitPrice: riderUnitPrice,
+      passengerQuantity,
+      passengerUnitPrice,
+      passengerSubtotal,
+      durationOptionId: selectedOption.id,
+      durationLabel,
+      routeDescription: selectedOption.routeDescription,
+    };
+  }
+
+  const atvCharterPrice = Number(
+    config.atvCharterPrice !== undefined && config.atvCharterPrice !== null
+      ? config.atvCharterPrice
+      : (input.fallbackAtvCharterPrice ?? 0)
+  );
+  const adultPrice = Number(config.adultPrice ?? 0);
+  const childPrice = Number(config.childPrice ?? 0);
 
   if (!Number.isFinite(atvCharterPrice) || atvCharterPrice < 0) {
     throw new AppError("ATV Charter Price cannot be negative", 400);
@@ -149,16 +217,5 @@ export function calculateAtvPricing(
     adultSubtotal,
     childSubtotal,
     subtotal,
-    ...(selectedOption
-      ? {
-          durationOptionId: selectedOption.id,
-          durationLabel:
-            selectedOption.label ||
-            `${selectedOption.durationValue} ${
-              selectedOption.durationUnit === "MINUTES" ? "Minutes" : "Hours"
-            }`,
-          routeDescription: selectedOption.routeDescription,
-        }
-      : {}),
   };
 }
