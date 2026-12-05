@@ -160,6 +160,9 @@ export const evaluateBookingPricing = async (
     departureTime?: string | null;
     pickupLocation?: string | null;
     isPrivateTransfer?: boolean;
+    durationOptionId?: string | null;
+    riderQuantity?: number;
+    passengerQuantity?: number;
     adults?: number;
     children?: number;
     infants?: number;
@@ -309,9 +312,12 @@ export const evaluateBookingPricing = async (
 
     const atvSnapshot = calculateAtvPricing(serviceMeta.atvPricingConfig, {
       atvQuantity: input.packageQuantity ?? 1,
+      riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
+      passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
       adults: input.adults,
       children: input.children,
       infants: input.infants,
+      durationOptionId: (input as { durationOptionId?: string }).durationOptionId,
       fallbackAtvCharterPrice: selectedPkg ? Number(selectedPkg.sellingPrice) : 0,
       maxCapacityPerAtv: selectedPkg?.maxCapacity ?? 2,
       currency: selectedPkg?.currency || service.pricing[0]?.currency || "THB",
@@ -942,6 +948,9 @@ export const createBooking = async (
     passengers: input.passengers,
     includePhotography: input.includePhotography,
     includeLanguageGuide: input.includeLanguageGuide,
+    durationOptionId: (input as { durationOptionId?: string | null }).durationOptionId,
+    riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
+    passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -1137,6 +1146,9 @@ export const createStaffBooking = async (
     passengers: input.passengers,
     includePhotography: input.includePhotography,
     includeLanguageGuide: input.includeLanguageGuide,
+    durationOptionId: (input as { durationOptionId?: string | null }).durationOptionId,
+    riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
+    passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -1432,6 +1444,9 @@ export const createGuestBooking = async (
     passengers: input.passengers,
     includePhotography: input.includePhotography,
     includeLanguageGuide: input.includeLanguageGuide,
+    durationOptionId: (input as { durationOptionId?: string | null }).durationOptionId,
+    riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
+    passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
   });
 
   const basePrice = evalPricing.basePrice;
@@ -2246,6 +2261,11 @@ export const amendStaffBooking = async (
         ? input.includeLanguageGuide
         : Boolean(existingTourSnapshot?.languageGuideSelected);
 
+    const targetDurationOptionId =
+      (input as { durationOptionId?: string }).durationOptionId !== undefined
+        ? (input as { durationOptionId?: string }).durationOptionId
+        : ((existing.metadata as Record<string, any> | null)?.atvPricingSnapshot?.durationOptionId as string | undefined);
+
     const evalPricing = await evaluateBookingPricing(existing.serviceId, {
       packageId: targetPackageId,
       packageQuantity: targetPackageQuantity,
@@ -2262,7 +2282,10 @@ export const amendStaffBooking = async (
       riders: (input as any).riders,
       passengers: (input as any).passengers,
       includePhotography: (input as any).includePhotography,
-    });
+      ...(targetDurationOptionId ? { durationOptionId: targetDurationOptionId } : {}),
+      ...((input as any).riderQuantity !== undefined ? { riderQuantity: (input as any).riderQuantity } : {}),
+      ...((input as any).passengerQuantity !== undefined ? { passengerQuantity: (input as any).passengerQuantity } : {}),
+    } as any);
 
     newBasePrice = evalPricing.basePrice;
     evalPackageDetails = evalPricing;
