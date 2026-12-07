@@ -55,6 +55,81 @@ export interface AtvPricingSnapshot {
   durationOptionId?: string;
   durationLabel?: string;
   routeDescription?: string;
+  pickupArea?: string;
+  pickupTime?: string;
+}
+
+export interface AtvPickupSessionSchedule {
+  area?: string;
+  firstPickup?: string;
+  secondPickup?: string;
+  thirdPickup?: string;
+}
+
+export interface AtvPickupSchedule {
+  sessions?: AtvPickupSessionSchedule[];
+}
+
+export function validateAtvPickupSelection(
+  schedule: unknown,
+  pickupArea?: string | null,
+  pickupTime?: string | null
+): { pickupArea?: string; pickupTime?: string } {
+  const sessions = Array.isArray((schedule as AtvPickupSchedule | null | undefined)?.sessions)
+    ? ((schedule as AtvPickupSchedule).sessions || [])
+    : [];
+  const configured = sessions
+    .map((s) => ({
+      area: String(s?.area || "").trim(),
+      times: [s?.firstPickup, s?.secondPickup, s?.thirdPickup]
+        .map((t) => String(t || "").trim())
+        .filter((t) => t.length > 0),
+    }))
+    .filter((s) => s.area.length > 0 && s.times.length > 0);
+
+  const areaStr = String(pickupArea || "").trim();
+  const timeStr = String(pickupTime || "").trim();
+
+  if (configured.length === 0) {
+    return {
+      ...(areaStr ? { pickupArea: areaStr } : {}),
+      ...(timeStr ? { pickupTime: timeStr } : {}),
+    };
+  }
+
+  // Allow direct arrival / no-pickup when neither area nor time is selected
+  if (!areaStr && !timeStr) {
+    return {};
+  }
+
+  if (!areaStr || !timeStr) {
+    throw new AppError(
+      "Both ATV pickup area and pickup time must be selected from the configured schedule",
+      400
+    );
+  }
+
+  const matchedSession = configured.find(
+    (s) => s.area.toLowerCase() === areaStr.toLowerCase()
+  );
+  if (!matchedSession) {
+    throw new AppError(
+      "Selected ATV pickup area is not in the configured pickup schedule",
+      400
+    );
+  }
+
+  const matchedTime = matchedSession.times.find(
+    (t) => t.toLowerCase() === timeStr.toLowerCase()
+  );
+  if (!matchedTime) {
+    throw new AppError(
+      "Selected ATV pickup time is not valid for the selected pickup area",
+      400
+    );
+  }
+
+  return { pickupArea: matchedSession.area, pickupTime: matchedTime };
 }
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;

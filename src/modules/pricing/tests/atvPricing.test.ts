@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { calculateAtvPricing, isAtvPricingConfig } from "../atvPricing.js";
+import {
+  calculateAtvPricing,
+  isAtvPricingConfig,
+  validateAtvPickupSelection,
+} from "../atvPricing.js";
 
 describe("ATV Pricing & Occupancy Engine (calculateAtvPricing)", () => {
   const sampleConfig = {
@@ -199,5 +203,35 @@ describe("ATV Pricing & Occupancy Engine (calculateAtvPricing)", () => {
         passengerQuantity: -1,
       })
     ).toThrow(/cannot be negative/i);
+  });
+
+  it("validates ATV pickup area & time against atvPickupSchedule, rejects mismatches, and allows direct arrival", () => {
+    const schedule = {
+      sessions: [
+        { area: "Patong", firstPickup: "08:30 AM", secondPickup: "12:00 PM", thirdPickup: "02:30 PM" },
+        { area: "Kata–Karon", firstPickup: "08:45 AM", secondPickup: "12:15 PM", thirdPickup: "02:45 PM" },
+        { area: "Rawai–Chalong–Nai Harn", firstPickup: "08:30 AM", secondPickup: "11:00 AM", thirdPickup: "01:30 PM" },
+      ],
+    };
+
+    expect(validateAtvPickupSelection(schedule, "Patong", "12:00 PM")).toEqual({
+      pickupArea: "Patong",
+      pickupTime: "12:00 PM",
+    });
+    expect(validateAtvPickupSelection(schedule, "Kata–Karon", "02:45 PM")).toEqual({
+      pickupArea: "Kata–Karon",
+      pickupTime: "02:45 PM",
+    });
+    expect(validateAtvPickupSelection(schedule, "Rawai–Chalong–Nai Harn", "11:00 AM")).toEqual({
+      pickupArea: "Rawai–Chalong–Nai Harn",
+      pickupTime: "11:00 AM",
+    });
+    // Direct arrival (no pickup selected) remains allowed
+    expect(validateAtvPickupSelection(schedule, undefined, undefined)).toEqual({});
+
+    // Mismatched area/time and missing time rejected
+    expect(() => validateAtvPickupSelection(schedule, "Patong", "08:45 AM")).toThrow(/not valid/i);
+    expect(() => validateAtvPickupSelection(schedule, "Patong", "")).toThrow(/both ATV pickup area and pickup time/i);
+    expect(() => validateAtvPickupSelection(schedule, "Unknown", "08:30 AM")).toThrow(/not in the configured pickup schedule/i);
   });
 });
