@@ -36,6 +36,7 @@ export interface ServiceRecord {
   updatedAt: Date;
   pricingSummary?: ServicePricingSummary | null;
   availabilitySummary?: ServiceAvailabilitySummary | null;
+  pickupZones?: PickupZoneRecord[];
   relevanceScore?: number;
 }
 
@@ -76,6 +77,8 @@ export interface ServicePackageRecord {
   currency: string;
   isActive: boolean;
   sortOrder: number;
+  isCustom?: boolean;
+  transferType?: "FREE" | "PAID" | "PRIVATE";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -88,6 +91,8 @@ export interface ServiceTimeSlotRecord {
   capacity: number | null;
   isActive: boolean;
   sortOrder: number;
+  isCustom?: boolean;
+  transferType?: "FREE" | "PAID" | "PRIVATE";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -109,6 +114,8 @@ export interface PickupZoneRecord {
   currency: string;
   isActive: boolean;
   sortOrder: number;
+  isCustom?: boolean;
+  transferType?: "FREE" | "PAID" | "PRIVATE";
   createdAt: Date;
   updatedAt: Date;
 }

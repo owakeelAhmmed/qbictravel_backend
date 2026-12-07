@@ -1,5 +1,7 @@
 import { prisma } from "../../lib/prisma.js";
 import AppError from "../../shared/utils/AppError.js";
+import { sanitizeServiceRichTextPayload } from "../../shared/utils/richTextSanitizer.js";
+import { validatePickupAndTransferConfig } from "../../shared/utils/pickupTransferConfig.js";
 import { updateServiceRecord } from "./serviceRepository.js";
 
 export interface DraftRevisionValidationResult {
@@ -31,6 +33,9 @@ export const validateDraftRevisionData = (draftData: Record<string, any>): Draft
       }
     }
   }
+
+  const pickupErrors = validatePickupAndTransferConfig(draftData, { strictForPublish: true });
+  errors.push(...pickupErrors);
 
   return { isValid: errors.length === 0, errors };
 };
@@ -184,10 +189,18 @@ export const saveDraftRevision = async (
     throw err;
   }
 
+  const sanitizedDraftData = sanitizeServiceRichTextPayload(input.draftData || {});
+  const draftPickupErrors = validatePickupAndTransferConfig(sanitizedDraftData, {
+    strictForPublish: false,
+  });
+  if (draftPickupErrors.length > 0) {
+    throw new AppError(`Invalid pickup/transfer configuration: ${draftPickupErrors.join("; ")}`, 400);
+  }
+
   return prisma.serviceDraftRevision.update({
     where: { id: revisionId },
     data: {
-      draftData: input.draftData as any,
+      draftData: sanitizedDraftData as any,
       version: { increment: 1 },
       updatedById: input.actorId ?? null,
     },
@@ -244,7 +257,9 @@ export const publishDraftRevision = async (
     );
   }
 
-  const draftData = (revision.draftData || {}) as Record<string, any>;
+  const draftData = sanitizeServiceRichTextPayload(
+    (revision.draftData || {}) as Record<string, any>
+  );
   const validation = validateDraftRevisionData(draftData);
   if (!validation.isValid) {
     throw new AppError(`Draft revision failed validation: ${validation.errors.join("; ")}`, 400);

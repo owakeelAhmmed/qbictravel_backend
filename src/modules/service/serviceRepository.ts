@@ -1,5 +1,9 @@
 import { db } from "../../config/database/index.js";
 import AppError from "../../shared/utils/AppError.js";
+import {
+  extractPickupAssignmentExtras,
+  resolveTransferTypeForZone,
+} from "../../shared/utils/pickupTransferConfig.js";
 import type {
   CreateServiceInput,
   UpdateServiceInput,
@@ -131,6 +135,8 @@ export const findPublishedServices = async (
       orderBy,
       include: {
         pricing: { orderBy: { validFrom: "desc" } },
+        pickupZones: { orderBy: { sortOrder: "asc" } },
+        pickupAssignments: { include: { pickupZone: true }, orderBy: { sortOrder: "asc" } },
       },
     }),
     db.service.count({ where }),
@@ -184,7 +190,7 @@ export const findPublishedServices = async (
       count: info.count,
     }));
 
-  // Populate pricingSummary from the included pricing array.
+  // Populate pricingSummary and unified pickupZones from the same authoritative helper used in findServiceById.
   const records: ServiceRecord[] = items.map((item: any) => ({
     id: item.id,
     name: item.name,
@@ -197,6 +203,7 @@ export const findPublishedServices = async (
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
     pricingSummary: computePricingSummary(item.pricing),
+    pickupZones: resolveMergedPickupZones(item, false),
   }));
 
   // In-memory sorting for price-asc and price-desc if requested
@@ -298,6 +305,96 @@ const mapPickupZoneRecord = (record: any) => ({
   updatedAt: record.updatedAt,
 });
 
+const resolveMergedPickupZones = (result: any, includeUnpublished: boolean) => {
+  const meta = (result.metadata as Record<string, unknown> | null) ?? null;
+  const assignmentExtras = extractPickupAssignmentExtras(meta);
+  const removedGlobalIds = new Set<string>(
+    Array.isArray(meta?.removedGlobalZoneIds) ? (meta!.removedGlobalZoneIds as string[]) : []
+  );
+
+  const customPickupZones = (includeUnpublished
+    ? result.pickupZones || []
+    : (result.pickupZones || []).filter((z: any) => z.isActive)
+  ).map((z: any) => {
+    const mapped = mapPickupZoneRecord(z);
+    const extra = assignmentExtras[z.id];
+    const transferType = resolveTransferTypeForZone({
+      transferType: extra?.transferType ?? null,
+      surchargeAmount: mapped.surchargeAmount,
+      hasPrivateTransfer: mapped.hasPrivateTransfer,
+      privateTransferCharge: mapped.privateTransferCharge,
+    });
+    return {
+      ...mapped,
+      isCustom: true,
+      transferType,
+    };
+  });
+
+  // Resolve global pickup assignments with nullable overrides + metadata extras when present
+  const assignedPickupZones = ((result as any).pickupAssignments || [])
+    .filter((a: any) => !removedGlobalIds.has(a.pickupZoneId))
+    .filter((a: any) => includeUnpublished || (a.isActive && a.pickupZone?.isActive))
+    .map((a: any) => {
+      const extra = assignmentExtras[a.pickupZoneId];
+      const effectiveSurcharge =
+        extra?.transferType === "FREE" || extra?.transferType === "PRIVATE"
+          ? 0
+          : (a.surchargeOverride ?? a.pickupZone.surchargeAmount);
+      const effectivePrivateCharge =
+        extra?.transferType === "FREE"
+          ? null
+          : (a.privateTransferChargeOverride ?? a.pickupZone.privateTransferCharge);
+      const effectiveHasPrivate =
+        extra?.transferType === "PRIVATE"
+          ? true
+          : extra?.transferType === "FREE"
+            ? false
+            : Boolean(
+                a.pickupZone.hasPrivateTransfer ||
+                  (effectivePrivateCharge !== null &&
+                    effectivePrivateCharge !== undefined &&
+                    Number(effectivePrivateCharge) > 0)
+              );
+      const mapped = mapPickupZoneRecord({
+        ...a.pickupZone,
+        zoneName: extra?.zoneNameOverride?.trim() || a.pickupZone.zoneName,
+        morningPickupTime: a.morningPickupTimeOverride ?? a.pickupZone.morningPickupTime,
+        afternoonPickupTime: a.afternoonPickupTimeOverride ?? a.pickupZone.afternoonPickupTime,
+        surchargeAmount: effectiveSurcharge,
+        hasPrivateTransfer: effectiveHasPrivate,
+        privateTransferCharge: effectivePrivateCharge,
+        isActive: a.isActive,
+        sortOrder: a.sortOrder,
+      });
+      const transferType = resolveTransferTypeForZone({
+        transferType: extra?.transferType ?? null,
+        surchargeAmount: mapped.surchargeAmount,
+        hasPrivateTransfer: mapped.hasPrivateTransfer,
+        privateTransferCharge: mapped.privateTransferCharge,
+      });
+      return {
+        ...mapped,
+        isCustom: false,
+        transferType,
+      };
+    });
+
+  // Merge shared standard assignments + package-specific custom pickup zones without losing either
+  const mergedZoneMap = new Map<string, any>();
+  for (const z of assignedPickupZones) {
+    mergedZoneMap.set(z.id, z);
+  }
+  for (const z of customPickupZones) {
+    if (!mergedZoneMap.has(z.id)) {
+      mergedZoneMap.set(z.id, z);
+    }
+  }
+  return Array.from(mergedZoneMap.values()).sort(
+    (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+  );
+};
+
 export const findServiceById = async (id: string, includeUnpublished = false): Promise<ServiceDetail | null> => {
   const where: any = { id };
   if (!includeUnpublished) {
@@ -331,28 +428,7 @@ export const findServiceById = async (id: string, includeUnpublished = false): P
     ? result.timeSlots
     : result.timeSlots.filter((t: any) => t.isActive);
 
-  const legacyPickupZones = includeUnpublished
-    ? result.pickupZones.map(mapPickupZoneRecord)
-    : result.pickupZones.filter((z: any) => z.isActive).map(mapPickupZoneRecord);
-
-  // Resolve global pickup assignments with nullable overrides when present
-  const assignedPickupZones = ((result as any).pickupAssignments || [])
-    .filter((a: any) => includeUnpublished || (a.isActive && a.pickupZone?.isActive))
-    .map((a: any) =>
-      mapPickupZoneRecord({
-        ...a.pickupZone,
-        morningPickupTime: a.morningPickupTimeOverride ?? a.pickupZone.morningPickupTime,
-        afternoonPickupTime: a.afternoonPickupTimeOverride ?? a.pickupZone.afternoonPickupTime,
-        surchargeAmount: a.surchargeOverride ?? a.pickupZone.surchargeAmount,
-        privateTransferCharge:
-          a.privateTransferChargeOverride ?? a.pickupZone.privateTransferCharge,
-        isActive: a.isActive,
-        sortOrder: a.sortOrder,
-      })
-    );
-
-  const pickupZones =
-    assignedPickupZones.length > 0 ? assignedPickupZones : legacyPickupZones;
+  const pickupZones = resolveMergedPickupZones(result, includeUnpublished);
 
   // Map the nested pricing array to convert Decimal to number
   return {
@@ -1077,24 +1153,40 @@ export const updateServiceRecord = async (
 
       for (let i = 0; i < pickupZones.length; i++) {
         const zone = pickupZones[i] as any;
+        const tType = zone.transferType as "FREE" | "PAID" | "PRIVATE" | undefined;
+        const normalizedSurcharge =
+          tType === "FREE" || tType === "PRIVATE" ? 0 : toSafeNumber(zone.surchargeAmount, 0);
+        const normalizedPrivateCharge =
+          tType === "FREE" ? null : toSafeNullableNumber(zone.privateTransferCharge);
+        const normalizedHasPrivate =
+          tType === "PRIVATE"
+            ? true
+            : tType === "FREE"
+              ? false
+              : Boolean(
+                  zone.hasPrivateTransfer ||
+                    (normalizedPrivateCharge !== null && normalizedPrivateCharge > 0)
+                );
+
         const zoneData = {
           operatorName: zone.operatorName ?? updated.providerName ?? null,
-          zoneName: zone.zoneName,
+          zoneName: String(zone.zoneName || "").trim(),
           description: zone.description ?? null,
           morningPickupTime: zone.morningPickupTime ?? null,
           afternoonPickupTime: zone.afternoonPickupTime ?? null,
-          hasPrivateTransfer: Boolean(zone.hasPrivateTransfer),
-          privateTransferCharge: toSafeNullableNumber(zone.privateTransferCharge),
+          hasPrivateTransfer: normalizedHasPrivate,
+          privateTransferCharge: normalizedPrivateCharge,
           morningPierArrival: zone.morningPierArrival ?? "08:30 AM",
           afternoonPierArrival: zone.afternoonPierArrival ?? "12:30 PM",
-          surchargeAmount: toSafeNumber(zone.surchargeAmount, 0),
+          surchargeAmount: normalizedSurcharge,
           surchargeUnit: zone.surchargeUnit || "PER_BOOKING",
           currency: zone.currency || "THB",
           isActive: zone.isActive ?? true,
           sortOrder: toSafeInt(zone.sortOrder, i),
         };
 
-        if (zone.id) {
+        const isClientTempId = typeof zone.id === "string" && zone.id.startsWith("custom-");
+        if (zone.id && !isClientTempId) {
           if (!existingZoneIds.has(zone.id)) {
             throw new AppError(`PickupZone ${zone.id} does not belong to this service`, 400);
           }

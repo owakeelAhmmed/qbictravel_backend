@@ -1,6 +1,11 @@
 import env from "../../config/env.js";
 import logger from "../../shared/logger/logger.js";
 import { sendEmail, type MailAttachment } from "../../shared/utils/mailer.js";
+import {
+  formatMeetingPointEmailHtml,
+  formatMeetingPointEmailText,
+  type BookingTransferSnapshot,
+} from "../../shared/utils/pickupTransferConfig.js";
 import * as notificationRepository from "./notificationRepository.js";
 import { NOTIFICATION_EVENTS } from "./notificationTypes.js";
 import type {
@@ -386,7 +391,7 @@ const notifyBookingParties = async (
           }
         }
 
-        const textBody = compose({
+        let textBody = compose({
           recipientName: recipient.name,
           serviceName: booking.service.name,
           status: booking.status,
@@ -404,6 +409,7 @@ const notifyBookingParties = async (
                 finalPrice: true,
                 currency: true,
                 depositRequiredAmount: true,
+                metadata: true,
                 payments: {
                   orderBy: { createdAt: "desc" },
                   take: 1,
@@ -417,12 +423,28 @@ const notifyBookingParties = async (
                 },
               },
             });
+
+            const metaObj =
+              paymentMeta?.metadata && typeof paymentMeta.metadata === "object" && !Array.isArray(paymentMeta.metadata)
+                ? (paymentMeta.metadata as Record<string, unknown>)
+                : null;
+            const transferSnapshot = (metaObj?.transferSnapshot ?? null) as BookingTransferSnapshot | null;
+            let meetingPointHtml = "";
+            if (transferSnapshot?.transferMode === "NO_TRANSFER") {
+              const mpText = formatMeetingPointEmailText(transferSnapshot);
+              if (mpText) {
+                textBody = `${textBody}\n${mpText}`;
+              }
+              meetingPointHtml = formatMeetingPointEmailHtml(transferSnapshot);
+            }
+
             const method = paymentMeta?.payments?.[0]?.method;
+            let instructionsHtml: string | null = null;
             if (
               method &&
               ["CREDIT_CARD_LINK", "WISE", "REVOLUT", "CRYPTO"].includes(method)
             ) {
-              const instructionsHtml = await buildPaymentInstructionsHtml({
+              instructionsHtml = await buildPaymentInstructionsHtml({
                 bookingReference: bookingId,
                 paymentMethod: method,
                 totalAmount: Number(paymentMeta.finalPrice ?? 0),
@@ -432,12 +454,13 @@ const notifyBookingParties = async (
                   : null,
                 paymentLinkUrl: paymentMeta.paymentLinks?.[0]?.externalUrl || null,
               });
-              if (instructionsHtml) {
-                htmlBody = `<div style="font-family:sans-serif;line-height:1.5;color:#18282A;"><p>${textBody.replace(/\n/g, "<br/>")}</p>${instructionsHtml}</div>`;
-              }
+            }
+
+            if (instructionsHtml || meetingPointHtml) {
+              htmlBody = `<div style="font-family:sans-serif;line-height:1.5;color:#18282A;"><p>${textBody.replace(/\n/g, "<br/>")}</p>${meetingPointHtml}${instructionsHtml || ""}</div>`;
             }
           } catch {
-            // Non-blocking fallback to plain-text email if payment metadata lookup is unavailable
+            // Non-blocking fallback to plain-text email if payment/transfer metadata lookup is unavailable
           }
         }
 
