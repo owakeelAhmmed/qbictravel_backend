@@ -5,6 +5,7 @@ import * as pricingService from "../pricing/pricingService.js";
 import {
   calculateAtvPricing,
   isAtvPricingConfig,
+  validateAtvPickupSelection,
   type AtvPricingSnapshot,
 } from "../pricing/atvPricing.js";
 import {
@@ -161,6 +162,7 @@ export const evaluateBookingPricing = async (
     pickupLocation?: string | null;
     isPrivateTransfer?: boolean;
     durationOptionId?: string | null;
+    pickupArea?: string | null;
     riderQuantity?: number;
     passengerQuantity?: number;
     adults?: number;
@@ -310,18 +312,31 @@ export const evaluateBookingPricing = async (
       throw new AppError("Selected ATV option is currently inactive", 400);
     }
 
-    const atvSnapshot = calculateAtvPricing(serviceMeta.atvPricingConfig, {
-      atvQuantity: input.packageQuantity ?? 1,
-      riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
-      passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
-      adults: input.adults,
-      children: input.children,
-      infants: input.infants,
-      durationOptionId: (input as { durationOptionId?: string }).durationOptionId,
-      fallbackAtvCharterPrice: selectedPkg ? Number(selectedPkg.sellingPrice) : 0,
-      maxCapacityPerAtv: selectedPkg?.maxCapacity ?? 2,
-      currency: selectedPkg?.currency || service.pricing[0]?.currency || "THB",
-    });
+    const validatedAtvPickup = validateAtvPickupSelection(
+      serviceMeta.atvPickupSchedule,
+      input.pickupArea,
+      input.departureTime
+    );
+    if (validatedAtvPickup.pickupTime) {
+      resolvedDepartureTime = validatedAtvPickup.pickupTime;
+    }
+
+    const atvSnapshot: AtvPricingSnapshot = {
+      ...calculateAtvPricing(serviceMeta.atvPricingConfig, {
+        atvQuantity: input.packageQuantity ?? 1,
+        riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
+        passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
+        adults: input.adults,
+        children: input.children,
+        infants: input.infants,
+        durationOptionId: (input as { durationOptionId?: string }).durationOptionId,
+        fallbackAtvCharterPrice: selectedPkg ? Number(selectedPkg.sellingPrice) : 0,
+        maxCapacityPerAtv: selectedPkg?.maxCapacity ?? 2,
+        currency: selectedPkg?.currency || service.pricing[0]?.currency || "THB",
+      }),
+      ...(validatedAtvPickup.pickupArea ? { pickupArea: validatedAtvPickup.pickupArea } : {}),
+      ...(validatedAtvPickup.pickupTime ? { pickupTime: validatedAtvPickup.pickupTime } : {}),
+    };
 
     const now = new Date();
     const activePricing = service.pricing.find(
@@ -949,6 +964,7 @@ export const createBooking = async (
     includePhotography: input.includePhotography,
     includeLanguageGuide: input.includeLanguageGuide,
     durationOptionId: (input as { durationOptionId?: string | null }).durationOptionId,
+    pickupArea: (input as { pickupArea?: string | null }).pickupArea,
     riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
     passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
   });
@@ -1147,6 +1163,7 @@ export const createStaffBooking = async (
     includePhotography: input.includePhotography,
     includeLanguageGuide: input.includeLanguageGuide,
     durationOptionId: (input as { durationOptionId?: string | null }).durationOptionId,
+    pickupArea: (input as { pickupArea?: string | null }).pickupArea,
     riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
     passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
   });
@@ -1445,6 +1462,7 @@ export const createGuestBooking = async (
     includePhotography: input.includePhotography,
     includeLanguageGuide: input.includeLanguageGuide,
     durationOptionId: (input as { durationOptionId?: string | null }).durationOptionId,
+    pickupArea: (input as { pickupArea?: string | null }).pickupArea,
     riderQuantity: (input as { riderQuantity?: number }).riderQuantity,
     passengerQuantity: (input as { passengerQuantity?: number }).passengerQuantity,
   });
@@ -2283,6 +2301,11 @@ export const amendStaffBooking = async (
       passengers: (input as any).passengers,
       includePhotography: (input as any).includePhotography,
       ...(targetDurationOptionId ? { durationOptionId: targetDurationOptionId } : {}),
+      ...((input as any).pickupArea !== undefined
+        ? { pickupArea: (input as any).pickupArea }
+        : ((existing.metadata as Record<string, any> | null)?.atvPricingSnapshot?.pickupArea
+            ? { pickupArea: (existing.metadata as Record<string, any>).atvPricingSnapshot.pickupArea }
+            : {})),
       ...((input as any).riderQuantity !== undefined ? { riderQuantity: (input as any).riderQuantity } : {}),
       ...((input as any).passengerQuantity !== undefined ? { passengerQuantity: (input as any).passengerQuantity } : {}),
     } as any);
