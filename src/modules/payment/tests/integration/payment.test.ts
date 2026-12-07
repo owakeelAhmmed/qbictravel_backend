@@ -283,7 +283,36 @@ describe("Payment API Integration", () => {
       expect(paymentService.generateStaffPaymentLink).toHaveBeenCalledWith(
         { id: "staff-1", role: "staff" },
         BOOKING_ID,
-        7
+        7,
+        false
+      );
+    });
+
+    it("passes sendEmail=true when explicitly requested by authorized staff", async () => {
+      vi.mocked(paymentService.generateStaffPaymentLink).mockResolvedValue({
+        paymentLinkId: "link-456",
+        bookingId: BOOKING_ID,
+        paymentUrl: "http://localhost:3000/pay/def",
+        rawToken: "def",
+        expiresAt: new Date(),
+        status: "ACTIVE",
+        emailSent: true,
+        sentToEmail: "guest@example.com",
+      });
+
+      const res = await call("post", `/api/v1/staff/bookings/${BOOKING_ID}/payment-link`, "staff", {
+        expiresInDays: 7,
+        sendEmail: true,
+      });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.emailSent).toBe(true);
+      expect(paymentService.generateStaffPaymentLink).toHaveBeenCalledWith(
+        { id: "staff-1", role: "staff" },
+        BOOKING_ID,
+        7,
+        true
       );
     });
 

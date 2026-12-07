@@ -244,6 +244,12 @@ describe("Post-Booking Transfer Management (All 12 Scenarios)", () => {
       expiresAt: new Date("2026-12-27T00:00:00.000Z"),
     } as any);
 
+    // 4b. When sendEmail is false, no email is sent
+    const silentLink = await generateStaffPaymentLink({ id: "admin-1", role: "admin" }, "booking-nt-1", 7, false);
+    expect(silentLink.remainingBalance).toBe(450);
+    expect(silentLink.emailSent).toBe(false);
+    expect(mailer.sendEmail).not.toHaveBeenCalled();
+
     // 5. Admin sends payment link
     const adminLink = await generateStaffPaymentLink({ id: "admin-1", role: "admin" }, "booking-nt-1", 7, true);
     expect(adminLink.remainingBalance).toBe(450);
