@@ -75,6 +75,7 @@ export const publicPaymentTokenParamSchema = yup.object({
 
 export const generatePaymentLinkSchema = yup.object({
   expiresInDays: yup.number().integer().min(1).max(30).default(7),
+  sendEmail: yup.boolean().optional().default(false),
 });
 
 export const publicInitiatePaymentSchema = yup.object({

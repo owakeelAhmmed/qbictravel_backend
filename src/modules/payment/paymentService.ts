@@ -1045,6 +1045,7 @@ export const generateStaffPaymentLink = async (
   staffUser: { id: string; role: string },
   bookingId: string,
   expiresInDays = 7,
+  shouldSendEmail = false,
 ) => {
   const booking = await paymentRepository.findBookingForPayment(bookingId);
   if (!booking) {
@@ -1076,7 +1077,7 @@ export const generateStaffPaymentLink = async (
     .filter((p: any) => p.status === "VERIFIED")
     .reduce((sum: number, p: any) => sum + Number(p.amount), 0);
 
-  const remainingBalance = Math.max(0, totalAmount - previouslyPaid);
+  const remainingBalance = Math.max(0, Math.round((totalAmount - previouslyPaid) * 100) / 100);
 
   if (remainingBalance <= 0 || booking.paymentStatus === "PAID") {
     throw new AppError("This booking is already paid in full", 409);
@@ -1104,6 +1105,68 @@ export const generateStaffPaymentLink = async (
   const frontendBaseUrl = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
   const paymentUrl = `${frontendBaseUrl}/pay/${rawToken}`;
 
+  let emailSent = false;
+  let sentToEmail: string | null = null;
+
+  if (shouldSendEmail) {
+    const recipientEmail =
+      (booking as any).guestSnapshot?.guestEmail ||
+      (booking as any).customer?.email ||
+      null;
+    const recipientName =
+      (booking as any).guestSnapshot?.guestName ||
+      (booking as any).customer?.name ||
+      "Valued Guest";
+    const serviceName = (booking as any).service?.name || "your tour";
+    const ref = bookingId.slice(0, 8).toUpperCase();
+    const currency = booking.currency || "THB";
+
+    if (recipientEmail) {
+      try {
+        const { sendEmail } = await import("../../shared/utils/mailer.js");
+        const transferSnap = ((booking as any).metadata as Record<string, any> | null)
+          ?.transferSnapshot;
+        const transferLine = transferSnap
+          ? transferSnap.transferMode === "NO_TRANSFER"
+            ? "Transfer: No Transfer Needed"
+            : `Updated Transfer: ${transferSnap.transferMode === "PRIVATE_TRANSFER" ? "Private Transfer" : "Hotel Pickup"}${transferSnap.pickupZoneName ? ` (${transferSnap.pickupZoneName})` : ""}${transferSnap.pickupTime ? ` — ${transferSnap.pickupTime}` : ""}`
+          : "";
+
+        const textLines = [
+          `Hello ${recipientName},`,
+          "",
+          `Your booking #${ref} for ${serviceName} has an outstanding balance ready for payment.`,
+          ...(transferLine ? [transferLine] : []),
+          `Updated Total: ${currency} ${totalAmount.toLocaleString()}`,
+          `Previously Paid: ${currency} ${previouslyPaid.toLocaleString()}`,
+          `Additional Amount Due: ${currency} ${remainingBalance.toLocaleString()}`,
+          "",
+          `Complete your payment securely here: ${paymentUrl}`,
+        ];
+        const html = `<div style="font-family:sans-serif;line-height:1.5;color:#18282A;">
+          <p>Hello ${recipientName},</p>
+          <p>Your booking <strong>#${ref}</strong> for <strong>${serviceName}</strong> has an outstanding balance ready for payment.</p>
+          ${transferLine ? `<p style="padding:10px 12px;border-radius:8px;background:#f4fbfc;border:1px solid #d1e7ec;">${transferLine}</p>` : ""}
+          <p><strong>Updated Total:</strong> ${currency} ${totalAmount.toLocaleString()}<br/>
+          <strong>Previously Paid:</strong> ${currency} ${previouslyPaid.toLocaleString()}<br/>
+          <strong>Additional Amount Due:</strong> ${currency} ${remainingBalance.toLocaleString()}</p>
+          <p style="margin-top:16px;"><a href="${paymentUrl}" style="display:inline-block;padding:10px 18px;background:#176779;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;">Pay ${currency} ${remainingBalance.toLocaleString()} Now</a></p>
+        </div>`;
+
+        await sendEmail({
+          to: recipientEmail,
+          subject: `Payment Link for Booking #${ref} — ${currency} ${remainingBalance.toLocaleString()} Due`,
+          text: textLines.join("\n"),
+          html,
+        });
+        emailSent = true;
+        sentToEmail = recipientEmail;
+      } catch (emailErr) {
+        logger.error({ err: emailErr, bookingId }, "Failed to email staff payment link to customer");
+      }
+    }
+  }
+
   return {
     paymentLinkId: paymentLink.id,
     bookingId: paymentLink.bookingId,
@@ -1114,6 +1177,8 @@ export const generateStaffPaymentLink = async (
     totalAmount,
     previouslyPaid,
     remainingBalance,
+    emailSent,
+    sentToEmail,
   } as {
     paymentLinkId: string;
     bookingId: string;
@@ -1124,6 +1189,8 @@ export const generateStaffPaymentLink = async (
     totalAmount?: number;
     previouslyPaid?: number;
     remainingBalance?: number;
+    emailSent?: boolean;
+    sentToEmail?: string | null;
   };
 };
 

@@ -177,6 +177,7 @@ export const generateStaffPaymentLink = async (req: Request, res: Response, next
       { id: req.user!.id, role: req.user!.role },
       req.params.bookingId as string,
       req.body?.expiresInDays,
+      Boolean(req.body?.sendEmail),
     );
     sendResponse(res, 200, true, "Customer payment link generated successfully", result);
   } catch (error) {

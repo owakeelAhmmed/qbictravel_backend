@@ -45,6 +45,7 @@ const customerBookingSelect = {
   pickupSurcharge: true,
   taxAmount: true,
   notes: true,
+  metadata: true,
   createdAt: true,
   updatedAt: true,
   service: {

@@ -1,5 +1,6 @@
 import AppError from "../../shared/utils/AppError.js";
 import * as serviceRepository from "./serviceRepository.js";
+import { sanitizeServiceRichTextPayload } from "../../shared/utils/richTextSanitizer.js";
 import type {
   CreateServiceInput,
   UpdateServiceInput,
@@ -38,13 +39,13 @@ export const getAdminServices = async (query: GetServicesQuery) => {
 };
 
 export const createNewService = async (data: CreateServiceInput) => {
-  return serviceRepository.createServiceRecord(data);
+  return serviceRepository.createServiceRecord(sanitizeServiceRichTextPayload(data));
 };
 
 export const updateExistingService = async (id: string, data: UpdateServiceInput) => {
   // Verify exists
   await getServiceDetails(id, true);
-  return serviceRepository.updateServiceRecord(id, data);
+  return serviceRepository.updateServiceRecord(id, sanitizeServiceRichTextPayload(data));
 };
 
 export const changeServiceStatus = async (id: string, data: UpdateServiceStatusInput) => {

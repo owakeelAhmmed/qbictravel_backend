@@ -34,6 +34,7 @@ export interface CreateBookingInput {
   departureTime?: string | null;
   pickupLocation?: string | null;
   isPrivateTransfer?: boolean;
+  transferMode?: "STANDARD_PICKUP" | "PRIVATE_TRANSFER" | "NO_TRANSFER" | null;
   proposedPrice?: number | string;
   travelDate?: string;
   adults?: number;
@@ -63,6 +64,7 @@ export interface CreateStaffBookingInput {
   departureTime?: string | null;
   pickupLocation?: string | null;
   isPrivateTransfer?: boolean;
+  transferMode?: "STANDARD_PICKUP" | "PRIVATE_TRANSFER" | "NO_TRANSFER" | null;
   travelDate?: string;
   adults?: number;
   children?: number;
@@ -95,6 +97,7 @@ export interface CreateGuestBookingInput {
   departureTime?: string | null;
   pickupLocation?: string | null;
   isPrivateTransfer?: boolean;
+  transferMode?: "STANDARD_PICKUP" | "PRIVATE_TRANSFER" | "NO_TRANSFER" | null;
   travelDate?: string;
   adults?: number;
   children?: number;
